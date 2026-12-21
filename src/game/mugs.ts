@@ -103,8 +103,10 @@ export class Mugs {
   private readonly dummy = new THREE.Object3D();
   private readonly tint = new THREE.Color();
 
-  constructor(readonly spots: ReadonlyArray<{ x: number; z: number }>) {
+  constructor(readonly spots: ReadonlyArray<{ x: number; z: number }>, ground = 0) {
     const n = spots.length;
+    // the whole run stands on the pavement's own height, whatever the city made it
+    this.group.position.y = ground;
     this.birth = new Float64Array(n);
     this.gone = new Float64Array(n).fill(-1);
     this.phase = new Float64Array(n);
@@ -168,6 +170,27 @@ export class Mugs {
 
   get total(): number {
     return this.spots.length;
+  }
+
+  /** `?debug` reads this: is the mug at `i` still standing? */
+  standing(i: number): boolean {
+    return i >= 0 && i < this.spots.length && this.gone[i] < 0;
+  }
+
+  /** The standing mug nearest to a point, or null once the card is full. Only the readout asks. */
+  nearestTo(x: number, z: number): { x: number; z: number } | null {
+    let best = -1;
+    let bestD = Infinity;
+    for (let i = 0; i < this.spots.length; i++) {
+      if (this.gone[i] >= 0) continue;
+      const at = this.spots[i];
+      const d = (at.x - x) ** 2 + (at.z - z) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    }
+    return best < 0 ? null : this.spots[best];
   }
 
   /**

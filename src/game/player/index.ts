@@ -32,6 +32,8 @@ export class Player {
 
   private readonly grid: ColliderGrid;
   private readonly halfSize: number;
+  /** the pavement the feet stand on: the contract's flat 0, or what the city says through its spawn */
+  private readonly ground: number;
   private readonly rng: Rng;
   private readonly disk: Disk = { x: 0, z: 0, r: TUNE.radius };
   /** the step the city allows, handed back without a new object each frame */
@@ -54,9 +56,18 @@ export class Player {
   private blinkT = -1;
   private readonly pose = new Pose();
 
-  constructor(scene: THREE.Scene, grid: ColliderGrid, halfSize: number, spawn: THREE.Vector3, heading: number, rng: Rng) {
+  constructor(
+    scene: THREE.Scene,
+    grid: ColliderGrid,
+    halfSize: number,
+    ground: number,
+    spawn: THREE.Vector3,
+    heading: number,
+    rng: Rng,
+  ) {
     this.grid = grid;
     this.halfSize = halfSize;
+    this.ground = ground;
     this.rng = rng;
     this.model = buildPlayer();
     this.group.add(this.model.group);
@@ -64,7 +75,7 @@ export class Player {
       new THREE.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ map: blobShadow(), transparent: true, opacity: 0.85, depthWrite: false }),
     );
-    this.pool.position.y = 0.03;
+    this.pool.position.y = this.ground + 0.03;
     this.pool.renderOrder = 1;
     this.group.add(this.pool);
     scene.add(this.group);
@@ -77,7 +88,7 @@ export class Player {
     pushOut(this.grid, this.disk);
     this.pos.x = this.disk.x;
     this.pos.z = this.disk.z;
-    this.position.set(this.pos.x, 0, this.pos.z);
+    this.position.set(this.pos.x, this.ground, this.pos.z);
     this.heading = this.course = heading;
     this.standFrom.x = this.pos.x;
     this.standFrom.z = this.pos.z;
@@ -136,7 +147,7 @@ export class Player {
     const sx = smooth(0.15, 0.45, this.sit);
     this.position.set(
       this.pos.x + (this.seat.x - this.pos.x) * sx,
-      0,
+      this.ground,
       this.pos.z + (this.seat.z - this.pos.z) * sx,
     );
 
@@ -166,7 +177,7 @@ export class Player {
     locomotion(pose.walk, this.phase, this.move, this.jog, t, this.glance);
     const { x, y, z } = this.position;
     // on the couch only the shoes reach the floor, so the pool shrinks and slides out to them
-    this.pool.position.set(x + Math.sin(this.heading) * 0.5 * sx, 0.03, z + Math.cos(this.heading) * 0.5 * sx);
+    this.pool.position.set(x + Math.sin(this.heading) * 0.5 * sx, this.ground + 0.03, z + Math.cos(this.heading) * 0.5 * sx);
     this.pool.scale.setScalar(1 - 0.45 * sx);
     if (this.sit > 0) {
       seated(pose.seat, t);
@@ -196,9 +207,6 @@ export class Player {
     this.seated = false;
     // still facing the way the couch faces, until the keys say otherwise
     this.course = this.seatYaw.v;
-    const r = TUNE.radius;
-    const ok = (x: number, z: number): boolean =>
-      Math.abs(x) <= this.halfSize - r && Math.abs(z) <= this.halfSize - r && !overlaps(this.grid, x, z, r);
     const { x, z } = this.seat;
     const dx = Math.sin(this.seatYaw.v) * TUNE.couch.standOff;
     const dz = Math.cos(this.seatYaw.v) * TUNE.couch.standOff;
@@ -211,11 +219,30 @@ export class Player {
       [x, z],
     ];
     for (const [sx, sz] of spots) {
-      if (ok(sx, sz)) {
+      if (this.canStand(sx, sz)) {
         this.pos.x = sx;
         this.pos.z = sz;
         break;
       }
     }
+  }
+
+  /** Is there pavement to stand on at (x, z)? Inside the city, clear of every box. */
+  canStand(x: number, z: number): boolean {
+    const r = TUNE.radius;
+    return Math.abs(x) <= this.halfSize - r && Math.abs(z) <= this.halfSize - r && !overlaps(this.grid, x, z, r);
+  }
+
+  /**
+   * `?debug` only: the feet are somewhere else, standing still. Only called
+   * where `canStand` already said yes — the edge of the city still counts.
+   */
+  warpTo(x: number, z: number): void {
+    this.pos.x = x;
+    this.pos.z = z;
+    clampToCity(this.pos, TUNE.radius, this.halfSize);
+    this.speed = 0;
+    this.move = 0;
+    this.jog = 0;
   }
 }

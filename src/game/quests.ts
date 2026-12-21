@@ -65,7 +65,8 @@ export function findSeat(colliders: ReadonlyArray<AABB2>, poi: Poi, px: number, 
     out.z = poi.position.z;
     out.yaw = Math.atan2(dx / n, dz / n);
   }
-  out.y = TUNE.couch.seatHeight;
+  // the seat is at the couch's own height, not at sea level
+  out.y = poi.position.y + TUNE.couch.seatHeight;
   return out;
 }
 
