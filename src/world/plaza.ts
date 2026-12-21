@@ -108,7 +108,11 @@ function couch(c: Ctx): void {
     }
     c.steam.push({ x: x + 0.7, y: WALK_Y + 0.58, z: z + 0.2, size: 0.42, rise: 1.1, n: 4, sway: 0.08 });
   });
-  c.pois.push({ id: 'couch', kind: 'couch', name: 'The Couch', position: new THREE.Vector3(x, WALK_Y, z), radius: 2.6 });
+  // solid: nobody walks through THE couch (local z 0.95..2.32 under a π
+  // frame → world z-2.32..z-0.95), and the marker sits on the cushions so
+  // the game's findSeat can find the front face it was approached from
+  c.solid.push({ minX: x - 2.45, maxX: x + 2.45, minZ: z - 2.32, maxZ: z - 0.95 });
+  c.pois.push({ id: 'couch', kind: 'couch', name: 'The Couch', position: new THREE.Vector3(x, WALK_Y, z - 1.5), radius: 2.6 });
 }
 
 function lawns(c: Ctx): void {

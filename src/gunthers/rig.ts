@@ -104,6 +104,8 @@ export class BodyRig {
   private acc: Record<string, THREE.InstancedMesh> = {};
   private slotOf: { tie: number; hair: number; acc: { id: string; idx: number }[] }[] = [];
   private looks: Look[];
+  /** the platinum hair's glow — lifts a little after dark, so heads read at night */
+  private hairMat: THREE.MeshLambertMaterial;
 
   private base = new THREE.Matrix4(); private tm = new THREE.Matrix4(); private hm = new THREE.Matrix4();
   private am = new THREE.Matrix4(); private bm = new THREE.Matrix4(); private lm = new THREE.Matrix4();
@@ -117,7 +119,7 @@ export class BodyRig {
     const plain = makeMaterial();
     const torsoMat = makeMaterial(atlas);
     const accMat = makeMaterial(undefined, true);
-    const hairMat = makeMaterial(undefined, false, 0.2);
+    this.hairMat = makeMaterial(undefined, false, 0.2);
     this.torso = makeMesh(torsoGeo(), torsoMat, n, true);
     const uvs = new Float32Array(n * 2);
     looks.forEach((l, i) => { const [u, v] = cellOffset(l.cell); uvs[i * 2] = u; uvs[i * 2 + 1] = v; });
@@ -136,7 +138,7 @@ export class BodyRig {
     const white = new THREE.Color(0xffffff);
     for (const kind of ['normal', 'odd', 'toque'] as const) {
       const cnt = looks.filter((l) => l.hair === kind).length;
-      const mesh = makeMesh(hairGeo(kind), kind === 'odd' ? plain : hairMat, cnt, true);
+      const mesh = makeMesh(hairGeo(kind), kind === 'odd' ? plain : this.hairMat, cnt, true);
       this.hairs[kind] = { mesh, n: 0 };
     }
     const tieCount = looks.filter((l) => l.tie).length;
@@ -192,6 +194,11 @@ export class BodyRig {
       const slot = ACCESSORIES[a.id].slot;
       this.acc[a.id].setMatrixAt(a.idx, slot === 'head' ? hm : slot === 'torso' ? tm : slot === 'armR' ? bm : am);
     }
+  }
+
+  /** Platinum picks up a little more glow after dark, so heads read at night. */
+  setNight(n: number): void {
+    this.hairMat.emissive.setScalar(0.2 + 0.3 * n);
   }
 
   /** Call once per frame after all writes. */

@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import type { World } from '../contracts';
 import { createRng } from '../lib/rng';
-import { WALK_Y } from './layout';
+import { HALF, PLAZA_CURB, R, ROAD_Y, WALK_Y } from './layout';
 import { planCity } from './plan';
 import { buildSigns } from './signs';
 import { createMaterials } from './materials';
@@ -134,6 +134,10 @@ export function createWorld(seed: number): World {
   group.add(particles.group);
   let t = 0;
   const billMat = bill.material as THREE.MeshLambertMaterial;
+  // how high the walkable surface is here — the same road test nav.ts uses
+  const nearLine = (v: number): boolean => city.layout.lines.some((l) => Math.abs(v - l) <= R + 0.05);
+  const isRoad = (x: number, z: number): boolean =>
+    Math.max(Math.abs(x), Math.abs(z)) <= HALF - 2.5 && !(Math.abs(x) < PLAZA_CURB && Math.abs(z) < PLAZA_CURB) && (nearLine(x) || nearLine(z));
 
   return {
     group,
@@ -144,6 +148,8 @@ export function createWorld(seed: number): World {
     pois: c.pois,
     spawn,
     timeOfDay: () => sky.tod,
+    night: () => sky.night,
+    groundAt: (x: number, z: number) => (isRoad(x, z) ? ROAD_Y : WALK_Y),
     update(dt) {
       const step = Math.max(0, dt);
       sky.update(step);

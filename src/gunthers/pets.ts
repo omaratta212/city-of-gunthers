@@ -40,7 +40,7 @@ function dogGeo() {
 }
 
 export interface Dogs { mesh: THREE.InstancedMesh; update(dt: number, elapsed: number): void }
-export interface DogOwner { x: number; z: number; yaw: number; speed: number }
+export interface DogOwner { x: number; z: number; yaw: number; speed: number; gy: number }
 
 export function createDogs(owners: DogOwner[]): Dogs {
   const mesh = dynMesh(dogGeo(), owners.length, true);
@@ -59,7 +59,7 @@ export function createDogs(owners: DogOwner[]): Dogs {
         else p.yaw += Math.atan2(Math.sin(o.yaw - p.yaw), Math.cos(o.yaw - p.yaw)) * k;
         const moving = Math.min(1, dist * 3 + o.speed * 0.4);
         p.ph += dt * 11 * moving;
-        put(mesh, i, p.x, Math.abs(Math.sin(p.ph)) * 0.045 * moving, p.z, p.yaw, Math.sin(p.ph) * 0.07 * moving, Math.sin(p.ph * 0.5) * 0.04 * moving);
+        put(mesh, i, p.x, o.gy + Math.abs(Math.sin(p.ph)) * 0.045 * moving, p.z, p.yaw, Math.sin(p.ph) * 0.07 * moving, Math.sin(p.ph * 0.5) * 0.04 * moving);
       });
       mesh.instanceMatrix.needsUpdate = true;
       void elapsed;
@@ -100,7 +100,7 @@ export function createPigeons(world: World, rng: Rng, runtime: Rng): Pigeons {
     const [x, z] = spot(rng);
     birds.push({ x, z, hx: x, hz: z, yaw: rng.range(-3, 3), t: rng.range(0, 2), dur: 1, mode: 'peck', fx: x, fz: z, tx: x, tz: z, h: 0 });
   }
-  const set = (i: number, b: Bird, y: number, pitch: number) => { put(body, i, b.x, y, b.z, b.yaw, pitch); put(hair, i, b.x, y, b.z, b.yaw, pitch); };
+  const set = (i: number, b: Bird, y: number, pitch: number) => { const gy = world.groundAt(b.x, b.z); put(body, i, b.x, gy + y, b.z, b.yaw, pitch); put(hair, i, b.x, gy + y, b.z, b.yaw, pitch); };
   return {
     meshes: [body, hair],
     update(dt, elapsed, player) {

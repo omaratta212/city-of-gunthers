@@ -28,7 +28,7 @@ export const TUNE = {
   orbit: 0.12,
   talk: { reach: 2.5, leave: 4, headroom: 2.25 },
   mugs: { count: 12, spacing: 15, clearance: 1.0, pickup: 1.25, nearCafe: 4, avoidSpawn: 5 },
-  couch: { seatHeight: 0.45, standOff: 0.95, sitTime: 0.55, standTime: 0.45, reach: 3.2, inset: 0.32 },
+  couch: { seatHeight: 0.68, standOff: 0.95, sitTime: 0.55, standTime: 0.45, reach: 3.2, inset: 0.32 },
   /** Seconds one place-name stays up, and the least time between two of them. */
   toast: 3,
 } as const;

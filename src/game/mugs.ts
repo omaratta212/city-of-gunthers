@@ -92,6 +92,8 @@ export class Mugs {
   readonly group = new THREE.Group();
   /** how many have been run through */
   private taken = 0;
+  /** the surface each mug stands on: curbs differ by 12 cm */
+  private readonly gy: Float32Array;
   private readonly birth: Float64Array;
   private readonly gone: Float64Array;
   private readonly phase: Float64Array;
@@ -103,10 +105,10 @@ export class Mugs {
   private readonly dummy = new THREE.Object3D();
   private readonly tint = new THREE.Color();
 
-  constructor(readonly spots: ReadonlyArray<{ x: number; z: number }>, ground = 0) {
+  constructor(readonly spots: ReadonlyArray<{ x: number; z: number }>, groundAt: (x: number, z: number) => number = () => 0) {
     const n = spots.length;
-    // the whole run stands on the pavement's own height, whatever the city made it
-    this.group.position.y = ground;
+    // each mug stands on the pavement's own height, whatever the city made it
+    this.gy = Float32Array.from(spots, (s) => groundAt(s.x, s.z));
     this.birth = new Float64Array(n);
     this.gone = new Float64Array(n).fill(-1);
     this.phase = new Float64Array(n);
@@ -227,15 +229,16 @@ export class Mugs {
         lift = 1.1 * k * k;
       }
       const sway = Math.sin(BOB * time + phase);
+      const gy = this.gy[i];
       const d = this.dummy;
-      d.position.set(at.x, 0.02 + 0.05 * sway + lift, at.z);
+      d.position.set(at.x, gy + 0.02 + 0.05 * sway + lift, at.z);
       d.rotation.set(0, SPIN * time + phase + lift * 6, 0);
       d.scale.setScalar(scale);
       d.updateMatrix();
       this.cup.setMatrixAt(i, d.matrix);
 
       const wide = scale * (1 + 0.08 * sway) * (1 + 2.2 * smooth(0, 0.6, lift));
-      d.position.set(at.x, 0.035, at.z);
+      d.position.set(at.x, gy + 0.035, at.z);
       d.rotation.set(-Math.PI / 2, 0, 0);
       d.scale.setScalar(Math.max(wide, 1e-6));
       d.updateMatrix();
@@ -244,7 +247,7 @@ export class Mugs {
       this.glow.setColorAt(i, this.tint);
 
       const rise = lift * 4;
-      d.position.set(at.x, HEIGHT * 0.9 * scale + rise, at.z);
+      d.position.set(at.x, gy + HEIGHT * 0.9 * scale + rise, at.z);
       d.rotation.set(0, phase - SPIN * time, 0);
       d.scale.set(scale, scale * (0.85 + 0.15 * Math.sin(0.9 * time + phase)), scale);
       d.updateMatrix();
@@ -256,7 +259,7 @@ export class Mugs {
         const t = (time / RISE + phase / TAU + j / PUFFS) % 1;
         d.position.set(
           at.x + 0.13 * Math.sin(t * 6 + phase + j * 2.1),
-          HEIGHT * scale + 0.05 * sway + t * 1.05 + rise,
+          gy + HEIGHT * scale + 0.05 * sway + t * 1.05 + rise,
           at.z + 0.13 * Math.cos(t * 5 + phase + j * 1.7),
         );
         d.rotation.set(0, 0, 0);

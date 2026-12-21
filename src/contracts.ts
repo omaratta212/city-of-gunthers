@@ -67,6 +67,14 @@ export interface World {
   spawn: THREE.Vector3;
   /** 0..1, 0 = midnight, 0.5 = noon. Drives lights; others may read it. */
   timeOfDay(): number;
+  /** 0 by day, 1 by night — the same value the lit windows use. */
+  night(): number;
+  /**
+   * Height of the walkable surface at (x, z). Sidewalks and the plaza sit
+   * ~6 cm above the road tarmac (a curb), so "ground is the plane y = 0"
+   * is only true to ±0.06 — anything with feet asks this instead.
+   */
+  groundAt(x: number, z: number): number;
   update(dt: number, elapsed: number): void;
 }
 
@@ -82,6 +90,8 @@ export interface GuntherInfo {
   isOddOne: boolean;
   /** True for citizens the player cannot walk up to (e.g. inside a taxi). */
   inVehicle: boolean;
+  /** Metres from `position` up to the top of the hair — where a speech bubble hangs. */
+  height: number;
 }
 
 export interface Crowd {
@@ -97,6 +107,16 @@ export interface Crowd {
   setTalking(id: number | null, facing?: THREE.Vector3): void;
   /** A line for this Gunther to say. Deadpan. Varies per call. */
   lineFor(id: number): string;
+  /**
+   * The couch stare: while a focus point is set, every on-foot Gunther
+   * within ~40 m of it stops and turns to face it. Clear with null.
+   */
+  stare(focus: THREE.Vector3 | null): void;
+  /** Dev-only probe: what the crowd costs, for the ?perf readout. */
+  devStats(): {
+    citizens: number; taxis: number; meshes: number; triangles: number;
+    avgUpdateMs: number; maxUpdateMs: number;
+  };
   update(dt: number, elapsed: number, playerPos: THREE.Vector3): void;
 }
 
@@ -114,5 +134,7 @@ export interface GameContext {
 export interface Game {
   /** Current player position — main.ts feeds it to crowd.update. */
   playerPosition: THREE.Vector3;
+  /** False until the title card is clicked; main.ts holds the day still while it plays. */
+  readonly started: boolean;
   update(dt: number, elapsed: number): void;
 }

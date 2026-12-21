@@ -79,7 +79,7 @@ export function createTaxis(world: World, rng: Rng): Taxis {
   const p = new THREE.Vector3(); const one = new THREE.Vector3(1, 1, 1);
 
   const write = () => {
-    cabs.forEach((c, i) => { q.setFromAxisAngle(up, c.yaw); m.compose(p.set(c.x, 0, c.z), q, one); mesh!.setMatrixAt(i, m); });
+    cabs.forEach((c, i) => { q.setFromAxisAngle(up, c.yaw); m.compose(p.set(c.x, world.groundAt(c.x, c.z), c.z), q, one); mesh!.setMatrixAt(i, m); });
     mesh!.instanceMatrix.needsUpdate = true;
   };
   if (mesh) write();
@@ -89,7 +89,7 @@ export function createTaxis(world: World, rng: Rng): Taxis {
     count: cabs.length,
     seat(k, out) {
       const c = cabs[k]; const s = Math.sin(c.yaw), co = Math.cos(c.yaw);
-      out.x = c.x + SEAT.x * co + SEAT.z * s; out.z = c.z - SEAT.x * s + SEAT.z * co; out.y = SEAT.y; out.yaw = c.yaw;
+      out.x = c.x + SEAT.x * co + SEAT.z * s; out.z = c.z - SEAT.x * s + SEAT.z * co; out.y = world.groundAt(c.x, c.z); out.yaw = c.yaw;
     },
     update(dt, elapsed) {
       if (!mesh) return;

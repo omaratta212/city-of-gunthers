@@ -17,6 +17,7 @@ import { Input } from './input';
 import { Mugs } from './mugs';
 import { Perf } from './perf';
 import { Player } from './player';
+import { SEAT_HIPS } from './player/animation';
 import { placementInput, placeMugs } from './placement';
 import { couchAtHand, findSeat, placeAt, type Seat } from './quests';
 import { Hud } from './ui/hud';
@@ -35,12 +36,10 @@ export function createGame(ctx: GameContext): Game {
   const plan = flags.has('top');
   /** `?debug` — keys that put the player beside a coffee, the couch, or the one Gunther nobody can find */
   const debug = flags.has('debug');
-  /** the pavement underfoot: the contract's flat 0, or whatever the city says through its spawn */
-  const ground = Number.isFinite(world.spawn.y) ? world.spawn.y : 0;
   const grid = new ColliderGrid(world.colliders);
-  const player = new Player(scene, grid, world.halfSize, ground, world.spawn, 0, createRng(ctx.seed ^ STREAM.body));
+  const player = new Player(scene, grid, world.halfSize, world.groundAt, world.spawn, 0, createRng(ctx.seed ^ STREAM.body));
   const rig = new CameraRig(camera, grid);
-  const mugs = new Mugs(placeMugs(createRng(ctx.seed ^ STREAM.place), placementInput(world, grid)), ground);
+  const mugs = new Mugs(placeMugs(createRng(ctx.seed ^ STREAM.place), placementInput(world, grid)), world.groundAt);
   const audio = new CityAudio(createRng(ctx.seed ^ STREAM.sound));
   const hud = new Hud(ui, world.colliders, world.halfSize, mugs.total);
   const perf =
@@ -77,20 +76,9 @@ export function createGame(ctx: GameContext): Game {
     hud.setBlank(true);
   }
 
-  // The day waits with the player. main.ts winds the city's clock every frame and
-  // cannot be told otherwise from here, so until play begins the city is handed a
-  // still dt: the sun and the fountain hold, and the clock on the board does not
-  // jump the moment the title card comes down.
-  let dayHeld = false;
-  if (!plan) {
-    try {
-      const wind = world.update.bind(world);
-      world.update = (dt: number, elapsed: number): void => wind(begun ? dt : 0, elapsed);
-      dayHeld = true;
-    } catch {
-      // a city that cannot be re-wound keeps its own time
-    }
-  }
+  // The day waits with the player: main.ts holds the world's dt at 0 until
+  // `started`, so the sun and the fountain hold, and the clock on the board
+  // does not jump the moment the title card comes down.
 
   function begin(): void {
     if (begun) return;
@@ -126,9 +114,10 @@ export function createGame(ctx: GameContext): Game {
   function sitDown(poi: Poi): void {
     if (speaker) endTalk();
     findSeat(world.colliders, poi, player.position.x, player.position.z, seat);
-    player.sitDown(seat.x, seat.z, seat.yaw);
+    player.sitDown(seat.x, seat.z, seat.yaw, seat.y - SEAT_HIPS); // hips land on the cushions
     rig.sit(seat.x, seat.y, seat.z, seat.yaw);
     document.body.dataset.sitting = '1';
+    crowd.stare(player.position); // every on-foot Gunther within 40 m stops and faces you
     couch = poi;
     audio.sit();
   }
@@ -137,6 +126,7 @@ export function createGame(ctx: GameContext): Game {
     player.standUp();
     rig.stand();
     delete document.body.dataset.sitting;
+    crowd.stare(null);
     couch = null;
     stoodAt = play;
     audio.stand();
@@ -152,7 +142,7 @@ export function createGame(ctx: GameContext): Game {
   function hangNote(): void {
     const who = speaker;
     if (!who) return;
-    scratch.set(who.position.x, who.position.y + TUNE.talk.headroom, who.position.z);
+    scratch.set(who.position.x, who.position.y + who.height + 0.25, who.position.z);
     const cx = camera.position.x;
     const cz = camera.position.z;
     const dx = scratch.x - cx;
@@ -329,5 +319,9 @@ export function createGame(ctx: GameContext): Game {
   hud.onBegin(begin);
   // the time at load, and no later until the card goes down: the clock waits with the player
   hud.setClock(world.timeOfDay() * 24);
-  return { playerPosition: player.position, update };
+  return {
+    playerPosition: player.position,
+    get started() { return begun; },
+    update,
+  };
 }

@@ -32,8 +32,12 @@ export class Player {
 
   private readonly grid: ColliderGrid;
   private readonly halfSize: number;
-  /** the pavement the feet stand on: the contract's flat 0, or what the city says through its spawn */
-  private readonly ground: number;
+  /** how high the walkable surface is under a point — the city's curbs, not a flat 0 */
+  private readonly groundAt: (x: number, z: number) => number;
+  /** the smoothed height under the feet: a curb is stepped down, not teleported */
+  private groundY = 0;
+  /** the baseline the couch puts the feet at (hips at cushion height) */
+  private seatY = 0;
   private readonly rng: Rng;
   private readonly disk: Disk = { x: 0, z: 0, r: TUNE.radius };
   /** the step the city allows, handed back without a new object each frame */
@@ -60,14 +64,14 @@ export class Player {
     scene: THREE.Scene,
     grid: ColliderGrid,
     halfSize: number,
-    ground: number,
+    groundAt: (x: number, z: number) => number,
     spawn: THREE.Vector3,
     heading: number,
     rng: Rng,
   ) {
     this.grid = grid;
     this.halfSize = halfSize;
-    this.ground = ground;
+    this.groundAt = groundAt;
     this.rng = rng;
     this.model = buildPlayer();
     this.group.add(this.model.group);
@@ -75,7 +79,8 @@ export class Player {
       new THREE.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ map: blobShadow(), transparent: true, opacity: 0.85, depthWrite: false }),
     );
-    this.pool.position.y = this.ground + 0.03;
+    this.groundY = groundAt(spawn.x, spawn.z);
+    this.pool.position.y = this.groundY + 0.03;
     this.pool.renderOrder = 1;
     this.group.add(this.pool);
     scene.add(this.group);
@@ -88,7 +93,7 @@ export class Player {
     pushOut(this.grid, this.disk);
     this.pos.x = this.disk.x;
     this.pos.z = this.disk.z;
-    this.position.set(this.pos.x, this.ground, this.pos.z);
+    this.position.set(this.pos.x, this.groundY, this.pos.z);
     this.heading = this.course = heading;
     this.standFrom.x = this.pos.x;
     this.standFrom.z = this.pos.z;
@@ -145,11 +150,12 @@ export class Player {
 
     // --- where the body is: the feet, or part-way to the couch ---
     const sx = smooth(0.15, 0.45, this.sit);
-    this.position.set(
-      this.pos.x + (this.seat.x - this.pos.x) * sx,
-      this.ground,
-      this.pos.z + (this.seat.z - this.pos.z) * sx,
-    );
+    const bx = this.pos.x + (this.seat.x - this.pos.x) * sx;
+    const bz = this.pos.z + (this.seat.z - this.pos.z) * sx;
+    // the ground follows: curbs step, and the couch lifts the baseline to the cushions
+    const under = this.groundAt(bx, bz);
+    this.groundY = damp(this.groundY, under + (this.seatY - under) * sx, 12, dt);
+    this.position.set(bx, this.groundY, bz);
 
     // --- the small things that make it a person ---
     const idle = 1 - this.move * 0.6;
@@ -177,7 +183,9 @@ export class Player {
     locomotion(pose.walk, this.phase, this.move, this.jog, t, this.glance);
     const { x, y, z } = this.position;
     // on the couch only the shoes reach the floor, so the pool shrinks and slides out to them
-    this.pool.position.set(x + Math.sin(this.heading) * 0.5 * sx, this.ground + 0.03, z + Math.cos(this.heading) * 0.5 * sx);
+    const px = x + Math.sin(this.heading) * 0.5 * sx;
+    const pz = z + Math.cos(this.heading) * 0.5 * sx;
+    this.pool.position.set(px, this.groundAt(px, pz) + 0.03, pz);
     this.pool.scale.setScalar(1 - 0.45 * sx);
     if (this.sit > 0) {
       seated(pose.seat, t);
@@ -189,15 +197,18 @@ export class Player {
   }
 
   /**
-   * Sit on the seat at (x, z), facing `yaw`. The feet remember where they
-   * came from: `standUp` puts them back there when the front is blocked.
+   * Sit on the seat at (x, z), facing `yaw`, with the feet's baseline at `y`
+   * (the cushion top minus the hip height — the pose puts the hips at
+   * `y + SEAT_HIPS`). The feet remember where they came from: `standUp` puts
+   * them back there when the front is blocked.
    */
-  sitDown(x: number, z: number, yaw: number): void {
+  sitDown(x: number, z: number, yaw: number, y = 0): void {
     this.standFrom.x = this.pos.x;
     this.standFrom.z = this.pos.z;
     this.seat.x = x;
     this.seat.z = z;
     this.seatYaw.v = yaw;
+    this.seatY = y;
     this.seated = true;
   }
 
@@ -241,6 +252,7 @@ export class Player {
     this.pos.x = x;
     this.pos.z = z;
     clampToCity(this.pos, TUNE.radius, this.halfSize);
+    this.groundY = this.groundAt(this.pos.x, this.pos.z);
     this.speed = 0;
     this.move = 0;
     this.jog = 0;

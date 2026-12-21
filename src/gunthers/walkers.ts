@@ -7,7 +7,7 @@ import type { Look, Pose } from './rig';
 export const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const damp = (k: number, dt: number) => 1 - Math.exp(-k * dt);
 
-export type Mode = 'walk' | 'idle' | 'talk';
+export type Mode = 'walk' | 'idle' | 'talk' | 'stare';
 
 export interface Walker {
   info: GuntherInfo;
@@ -20,6 +20,10 @@ export interface Walker {
   headYaw: number; headPitch: number;
   held: number | null;
   frame: number;
+  /** ground height under the walker (set by the crowd after each step) */
+  gy: number;
+  /** mode to return to when a stare ends */
+  before?: Mode;
 }
 
 export interface Graph {
@@ -107,6 +111,7 @@ export function stepWalker(g: Graph, w: Walker, dt: number, rng: Rng, slow: numb
       if (w.idleT <= 0) w.mode = 'walk';
       w.phase += dt * 0.9;
     } else {
+      // talk and stare: hold still, turn to face
       w.yaw += wrap(w.face - w.yaw) * damp(7, dt);
       w.phase += dt * 0.9;
     }
@@ -130,7 +135,7 @@ export function poseFor(w: Walker, dt: number, dx: number, dz: number, dist: num
   const k = damp(dist < 8 ? 9 : 4, dt);
   w.headYaw += (tYaw - w.headYaw) * k;
   w.headPitch += (tPitch - w.headPitch) * k;
-  out.sit = false; out.x = w.x; out.y = 0; out.z = w.z; out.yaw = w.yaw; out.scale = w.look.scale;
+  out.sit = false; out.x = w.x; out.y = w.gy; out.z = w.z; out.yaw = w.yaw; out.scale = w.look.scale;
   out.headYaw = w.headYaw; out.headPitch = w.headPitch;
   out.lean = (arch.lean ?? 0.04) * moving;
   if (!anim) { out.legA = 0; out.armA = 0; out.armR = w.held ?? 0; out.bob = 0; return; }
