@@ -149,7 +149,7 @@ function cast(grid: ColliderGrid, x: number, z: number, ux: number, uz: number, 
  * Move the disk by (dx, dz). A wall stops the motion into it and lets the rest
  * slide along it, so walking diagonally into a building still gets you somewhere.
  */
-export function moveWithSliding(grid: ColliderGrid, d: Disk, dx: number, dz: number): { x: number; z: number } {
+export function moveWithSliding(grid: ColliderGrid, d: Disk, dx: number, dz: number, out: { x: number; z: number } = { x: 0, z: 0 }): { x: number; z: number } {
   let x = d.x;
   let z = d.z;
   const r = d.r;
@@ -161,7 +161,9 @@ export function moveWithSliding(grid: ColliderGrid, d: Disk, dx: number, dz: num
     z = loose.z;
   }
   let left = Math.hypot(dx, dz);
-  if (left < STILL) return { x, z };
+  out.x = x;
+  out.z = z;
+  if (left < STILL) return out;
   let ux = dx / left;
   let uz = dz / left;
   for (let hop = 0; hop < 4 && left > 1e-4; hop++) {
@@ -185,7 +187,9 @@ export function moveWithSliding(grid: ColliderGrid, d: Disk, dx: number, dz: num
     ux /= n;
     uz /= n;
   }
-  return { x, z };
+  out.x = x;
+  out.z = z;
+  return out;
 }
 
 /**

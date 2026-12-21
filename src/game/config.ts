@@ -18,13 +18,17 @@ export const TUNE = {
   /** Metres — one side of a collider-grid cell. */
   cell: 8,
   look: { lock: 0.0022, drag: 0.0055 },
-  dist: { min: 3, max: 12, start: 6.5, seated: 3.8, cushion: 0.3, closest: 0.5 },
-  pitch: { min: -0.1, max: 1.25, start: 0.38, seated: 0.14 },
+  dist: { min: 3, max: 12, start: 6.5, intro: 5.4, seated: 3.8, cushion: 0.3, closest: 0.5 },
+  pitch: { min: -0.1, max: 1.25, start: 0.38, intro: 0.3, seated: 0.14 },
+  /** Metres of camera distance per wheel notch. */
+  zoom: 1.25,
   /** 1/s — camera follow lag. */
   follow: 9,
   /** Radians/s — the camera's drift while the title card is up. */
   orbit: 0.12,
   talk: { reach: 2.5, leave: 4, headroom: 2.25 },
   mugs: { count: 12, spacing: 15, clearance: 1.0, pickup: 1.25, nearCafe: 4, avoidSpawn: 5 },
-  couch: { seatHeight: 0.45, standOff: 0.95, sitTime: 0.55, standTime: 0.45 },
+  couch: { seatHeight: 0.45, standOff: 0.95, sitTime: 0.55, standTime: 0.45, reach: 3.2, inset: 0.32 },
+  /** Seconds one place-name stays up, and the least time between two of them. */
+  toast: 3,
 } as const;

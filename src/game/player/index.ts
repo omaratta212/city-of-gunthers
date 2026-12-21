@@ -8,6 +8,7 @@ import { TUNE } from '../config';
 import { clampToCity, moveWithSliding, overlaps, pushOut, type ColliderGrid, type Disk } from '../collision';
 import type { Frame } from '../input';
 import { angleTo, approach, clamp, damp, dampAngle, smooth } from '../math';
+import { blobShadow } from '../textures';
 import { Pose, advance, apply, blend, locomotion, seated } from './animation';
 import { buildPlayer, type PlayerModel } from './model';
 
@@ -24,6 +25,8 @@ export class Player {
   speed = 0;
   /** radians, 0 = toward +Z */
   heading = 0;
+  /** how many footfalls so far: the sound plays when it changes */
+  steps = 0;
   /** something the head turns toward while the feet are still */
   lookTarget: { x: number; z: number } | null = null;
 
@@ -31,6 +34,10 @@ export class Player {
   private readonly halfSize: number;
   private readonly rng: Rng;
   private readonly disk: Disk = { x: 0, z: 0, r: TUNE.radius };
+  /** the step the city allows, handed back without a new object each frame */
+  private readonly slid = { x: 0, z: 0 };
+  /** the dark pool under the feet: a shadow that does not depend on the city's sun */
+  private readonly pool: THREE.Mesh;
   /** where the feet stand when they are not on the couch */
   private readonly pos = { x: 0, z: 0 };
   private readonly seat = { x: 0, z: 0 };
@@ -39,8 +46,10 @@ export class Player {
   private course = 0;
   private phase = 0;
   private move = 0;
-  private jog = 0;
+  /** 0 → 1 as the walk becomes a jog: the camera widens with it */
+  jog = 0;
   private glance = 0;
+  private beat = 0;
   private blinkIn = 3;
   private blinkT = -1;
   private readonly pose = new Pose();
@@ -51,6 +60,13 @@ export class Player {
     this.rng = rng;
     this.model = buildPlayer();
     this.group.add(this.model.group);
+    this.pool = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ map: blobShadow(), transparent: true, opacity: 0.85, depthWrite: false }),
+    );
+    this.pool.position.y = 0.03;
+    this.pool.renderOrder = 1;
+    this.group.add(this.pool);
     scene.add(this.group);
     this.pos.x = spawn.x;
     this.pos.z = spawn.z;
@@ -66,11 +82,6 @@ export class Player {
     this.standFrom.x = this.pos.x;
     this.standFrom.z = this.pos.z;
     this.tick({ x: 0, z: 0, jog: false } as Frame, 0, 0, heading);
-  }
-
-  /** height of the point the camera follows: the chest, lower when seated */
-  get focusHeight(): number {
-    return 1.25 - 0.3 * smooth(0.15, 0.45, this.sit);
   }
 
   /**
@@ -103,9 +114,9 @@ export class Player {
       step = this.speed * go * dt;
       this.disk.x = this.pos.x;
       this.disk.z = this.pos.z;
-      const p = moveWithSliding(this.grid, this.disk, Math.sin(this.course) * step, Math.cos(this.course) * step);
-      this.pos.x = p.x;
-      this.pos.z = p.z;
+      const step2d = moveWithSliding(this.grid, this.disk, Math.sin(this.course) * step, Math.cos(this.course) * step, this.slid);
+      this.pos.x = step2d.x;
+      this.pos.z = step2d.z;
     }
     clampToCity(this.pos, TUNE.radius, this.halfSize);
     const travelled = Math.hypot(this.pos.x - ox, this.pos.z - oz);
@@ -114,6 +125,10 @@ export class Player {
 
     // --- gait follows the ground, not the keys ---
     this.phase = advance(this.phase, this.speed, this.jog, dt);
+    // two footfalls to every cycle: each time the phase crosses a half-turn, a shoe lands
+    const beat = Math.floor(this.phase / Math.PI);
+    if (beat !== this.beat && this.speed > 0.6) this.steps++;
+    this.beat = beat;
     this.move = damp(this.move, clamp(this.speed / TUNE.walk, 0, 1), 0.13, dt);
     this.jog = damp(this.jog, clamp((this.speed - TUNE.walk) / (TUNE.jog - TUNE.walk), 0, 1), 0.25, dt);
 
@@ -150,6 +165,9 @@ export class Player {
     const pose = this.pose;
     locomotion(pose.walk, this.phase, this.move, this.jog, t, this.glance);
     const { x, y, z } = this.position;
+    // on the couch only the shoes reach the floor, so the pool shrinks and slides out to them
+    this.pool.position.set(x + Math.sin(this.heading) * 0.5 * sx, 0.03, z + Math.cos(this.heading) * 0.5 * sx);
+    this.pool.scale.setScalar(1 - 0.45 * sx);
     if (this.sit > 0) {
       seated(pose.seat, t);
       blend(pose.out, pose.walk, pose.seat, this.sit * this.sit * (3 - 2 * this.sit));
@@ -176,6 +194,8 @@ export class Player {
   standUp(): void {
     if (!this.seated) return;
     this.seated = false;
+    // still facing the way the couch faces, until the keys say otherwise
+    this.course = this.seatYaw.v;
     const r = TUNE.radius;
     const ok = (x: number, z: number): boolean =>
       Math.abs(x) <= this.halfSize - r && Math.abs(z) <= this.halfSize - r && !overlaps(this.grid, x, z, r);
