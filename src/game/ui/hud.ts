@@ -78,6 +78,9 @@ export class Hud {
   private bubbleLast: string | null = null;
   private bubbleSeen = false;
   private bubbleHalf = 80;
+  /** the note's height plus its tail, so a tall Gunther never pushes it off the top of the screen */
+  private bubbleTall = 90;
+  private bubbleMeasure = false;
   private bubbleAt = { x: NaN, y: NaN };
   private clockLast = '';
 
@@ -225,6 +228,7 @@ export class Hud {
     this.bubbleText.textContent = text;
     // the one layout read this module does outside a resize: how wide the new note is
     this.bubbleHalf = this.bubble.offsetWidth / 2 || 80;
+    this.bubbleMeasure = true;
     this.show(this.bubble, this.bubbleSeen);
   }
 
@@ -238,9 +242,14 @@ export class Hud {
     } else if (!show) {
       return;
     }
+    if (this.bubbleMeasure) {
+      // once per new line, when the note is on screen and has a real height
+      this.bubbleMeasure = false;
+      this.bubbleTall = this.bubble.offsetHeight + 30 || 90;
+    }
     const at = this.bubbleAt;
     const px = Math.round(clamp(x, this.bubbleHalf + 10, this.width - this.bubbleHalf - 10) * 2) / 2;
-    const py = Math.round(y);
+    const py = Math.round(Math.max(y, this.bubbleTall + 8));
     if (px === at.x && py === at.y) return;
     at.x = px;
     at.y = py;

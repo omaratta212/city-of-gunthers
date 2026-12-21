@@ -162,7 +162,7 @@ export const CSS = `
 .cog-toast small { display: block; margin-bottom: 2px; font-size: 12px; letter-spacing: 0.14em; opacity: 0.8; }
 .cog-toast b { font-weight: 400; color: ${ACCENT}; }
 .cog-banner {
-  position: absolute; left: 50%; top: 23%; width: min(92vw, 560px); padding: 14px 10px;
+  position: absolute; left: 50%; top: max(23%, 150px); width: min(92vw, 560px); padding: 14px 10px;
   transform: translateX(-50%); text-align: center; opacity: 0;
 }
 .cog-banner::before, .cog-banner::after { content: ""; position: absolute; left: 9%; right: 9%; height: 3px; border-radius: 3px; background: ${ACCENT}; }
