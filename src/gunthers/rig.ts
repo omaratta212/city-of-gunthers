@@ -82,8 +82,9 @@ function makeMesh(geo: THREE.BufferGeometry, mat: THREE.Material, count: number,
 }
 
 /** Standard Lambert + vertex colour (+ optional atlas map with per-instance cell offset). */
-export function makeMaterial(atlas?: Atlas, double = false): THREE.MeshLambertMaterial {
+export function makeMaterial(atlas?: Atlas, double = false, glow = 0): THREE.MeshLambertMaterial {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: atlas?.texture ?? null, side: double ? THREE.DoubleSide : THREE.FrontSide });
+  if (glow) mat.emissive.setScalar(glow); // hair: platinum should shine even in shade
   if (atlas) {
     mat.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader
@@ -116,6 +117,7 @@ export class BodyRig {
     const plain = makeMaterial();
     const torsoMat = makeMaterial(atlas);
     const accMat = makeMaterial(undefined, true);
+    const hairMat = makeMaterial(undefined, false, 0.2);
     this.torso = makeMesh(torsoGeo(), torsoMat, n, true);
     const uvs = new Float32Array(n * 2);
     looks.forEach((l, i) => { const [u, v] = cellOffset(l.cell); uvs[i * 2] = u; uvs[i * 2 + 1] = v; });
@@ -134,7 +136,7 @@ export class BodyRig {
     const white = new THREE.Color(0xffffff);
     for (const kind of ['normal', 'odd', 'toque'] as const) {
       const cnt = looks.filter((l) => l.hair === kind).length;
-      const mesh = makeMesh(hairGeo(kind), plain, cnt, true);
+      const mesh = makeMesh(hairGeo(kind), kind === 'odd' ? plain : hairMat, cnt, true);
       this.hairs[kind] = { mesh, n: 0 };
     }
     const tieCount = looks.filter((l) => l.tie).length;

@@ -42,7 +42,9 @@ export function createGunther(options: GuntherOptions = {}): THREE.Group {
   body.add(mk(torsoG, 0xffffff, atlas.texture));
   if (look.tie) body.add(mk(tieGeo(), look.tie));
   headIn.add(mk(headGeo(), look.skin));
-  headIn.add(mk(hairGeo(look.hair), 0xffffff));
+  const hair = mk(hairGeo(look.hair), 0xffffff);
+  if (look.hair !== 'odd') (hair.material as THREE.MeshLambertMaterial).emissive.setScalar(0.2);
+  headIn.add(hair);
 
   const arms: THREE.Group[] = [], legs: THREE.Group[] = [];
   for (const s of [-1, 1]) {

@@ -7,6 +7,7 @@ import { makeAtlas } from './atlas';
 import { pickLine, type LineState } from './lines';
 import { createDogs, createPigeons, type DogOwner } from './pets';
 import { BodyRig, makeLook, type Look, type Pose } from './rig';
+import { createPreview, type Preview } from './preview';
 import { createTaxis } from './taxis';
 import {
   Grid, buildGraph, edgeLength, heldArm, lanePoint, poseFor, stepWalker, wrap, type Walker,
@@ -15,8 +16,12 @@ import {
 const MAX_CROWD = 150;
 const FAR = 80;
 
-export function createCrowd(world: World, seed: number): Crowd {
+import { stressWorld } from './stress';
+
+export function createCrowd(realWorld: World, seed: number): Crowd {
+  const world = new URLSearchParams(location.search).has('stress') ? stressWorld(realWorld) : realWorld;
   const focus = new URLSearchParams(location.search).has('focus');
+  const hasCam = new URLSearchParams(location.search).has('cam');
   const rng = createRng(seed ^ 0x6e7468);
   const runtime = createRng(seed ^ 0x51ed27);
   const lineState: LineState = { lineRng: createRng(seed ^ 0x11e5), oddSpoken: 0 };
@@ -32,7 +37,8 @@ export function createCrowd(world: World, seed: number): Crowd {
 
   // ── how many, who ──────────────────────────────────────────────
   const total = Math.round(edgeLength(nodes) / 12);
-  const count = focus ? ARCHETYPES.length : Math.min(MAX_CROWD, Math.max(8, total));
+  const poolLen = ARCHETYPES.filter((a) => a.weight > 0).length;
+  const count = focus ? poolLen + 2 : Math.min(MAX_CROWD, Math.max(8, total));
   const pool = ARCHETYPES.filter((a) => a.weight > 0);
   const bag = pool.filter(() => true);
   const weights = pool.map((a) => a.weight);
@@ -43,11 +49,11 @@ export function createCrowd(world: World, seed: number): Crowd {
   const far = nodes.map((n, i) => ({ i, d: Math.hypot(n.x - world.spawn.x, n.z - world.spawn.z) })).sort((a, b) => b.d - a.d);
   const farEnough = far.filter((f) => f.d > 60);
   const oddNode = (farEnough.length ? rng.pick(farEnough) : far[0]).i;
-  const oddIndex = rng.int(0, count - 1);
+  const oddIndex = focus ? count - 1 : rng.int(0, count - 1);
 
   for (let i = 0; i < count; i++) {
     const odd = i === oddIndex;
-    const arch = odd ? byId('gunther') : i < bag.length ? bag[i] : pickArch();
+    const arch = odd ? byId('gunther') : i < bag.length ? bag[i] : focus ? byId('gunther') : pickArch();
     const look = makeLook(rng, arch, atlas, odd);
     let a = rng.int(0, nodes.length - 1);
     if (odd) a = oddNode;
@@ -78,7 +84,7 @@ export function createCrowd(world: World, seed: number): Crowd {
       }
     }
     if (focus) {
-      w.mode = 'idle'; w.idleT = 1e9; w.lookUp = false; w.v = 0; w.x = (i - (count - 1) / 2) * 1.6; w.z = 0; w.yaw = w.face = 0;
+      w.mode = 'idle'; w.idleT = 1e9; w.lookUp = false; w.v = 0; w.x = (i - (count - 1) / 2) * 1.35; w.z = 0; w.yaw = w.face = 0;
       info.position.set(w.x, 0, 0);
     }
     lanePoint(graph, w, { x: 0, z: 0 });
@@ -98,6 +104,7 @@ export function createCrowd(world: World, seed: number): Crowd {
   }
 
   const rig = new BodyRig(looks, atlas);
+  let preview: Preview | null = null;
   group.add(rig.group);
   if (taxis.mesh) group.add(taxis.mesh);
 
@@ -116,6 +123,19 @@ export function createCrowd(world: World, seed: number): Crowd {
   let talking: number | null = null;
   let frameNo = 0;
   const cols = world.colliders;
+  const perf = new URLSearchParams(location.search).has('perf');
+  const stats = { updates: 0, ms: 0, max: 0 };
+  const report = () => {
+    let meshes = 0, tris = 0;
+    group.traverse((o) => {
+      const m = o as THREE.InstancedMesh;
+      if (!m.isInstancedMesh || !m.visible || m.count === 0) return;
+      meshes++;
+      const g = m.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * m.count;
+    });
+    return { citizens: count, taxis: taxis.count, meshes, tris, shadowPassMeshes: meshes, avgUpdateMs: stats.ms / Math.max(1, stats.updates), maxUpdateMs: stats.max };
+  };
+  if (perf) (window as unknown as { __gunthersPerf: () => unknown }).__gunthersPerf = report;
 
   function avoid(i: number) {
     const w = walkers[i];
@@ -167,8 +187,11 @@ export function createCrowd(world: World, seed: number): Crowd {
       const g = gunthers[id];
       return g ? pickLine(lineState, id, g.variant, g.isOddOne) : 'Mm.';
     },
-    update(dt, elapsed, player) {
+    update(dt, elapsed, mainPlayer) {
+      const t0 = perf ? performance.now() : 0;
       dt = Math.min(dt, 0.1); frameNo++;
+      if ((focus || hasCam) && !preview) preview = createPreview(group); // after main.ts has parented the group
+      const player = preview ? preview.camera.position : mainPlayer;
       grid.clear();
       for (let i = 0; i < count; i++) grid.add(i, walkers[i].x, walkers[i].z);
       for (let i = 0; i < count; i++) {
@@ -209,6 +232,8 @@ export function createCrowd(world: World, seed: number): Crowd {
       rig.flush();
       dogs.update(dt, elapsed);
       pigeons.update(dt, elapsed, player);
+      preview?.render();
+      if (perf) { const ms = performance.now() - t0; stats.updates++; stats.ms += ms; stats.max = Math.max(stats.max, ms); }
     },
   };
 }
