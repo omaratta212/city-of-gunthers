@@ -34,6 +34,8 @@ const EDGE: Readonly<Record<string, 'interact' | 'mute' | 'hud'>> = {
 };
 /** the largest look step taken at face value; beyond it the browser glitched */
 const LOOK_CAP = 250;
+/** `?debug` warps: [ and ] step through the coffees, C is the couch, O the one Gunther. Never movement. */
+const WARP = new Set(['BracketLeft', 'BracketRight', 'KeyC', 'KeyO']);
 
 export class Input {
   /** false until the first click or key: nothing but "begin" is listened to. */
@@ -43,6 +45,9 @@ export class Input {
   private readonly el: HTMLCanvasElement;
   private readonly down = new Set<string>();
   private readonly edges = new Set<string>();
+  /** the one warp key waiting to be read, and whether warp keys are listened for at all */
+  private warpKey: string | null = null;
+  private warps = false;
   private readonly frame: Frame = {
     x: 0,
     z: 0,
@@ -132,6 +137,11 @@ export class Input {
       if (!up && !e.repeat) this.edges.add('cancel');
       return;
     }
+    if (this.warps && WARP.has(e.code)) {
+      if (!up && !e.repeat) this.warpKey = e.code;
+      e.preventDefault();
+      return;
+    }
     const edge = EDGE[e.code];
     if (edge) {
       if (!up && !e.repeat) this.edges.add(edge);
@@ -153,6 +163,24 @@ export class Input {
     if (!this.edges.has(edge)) return false;
     this.edges.delete(edge);
     return true;
+  }
+
+  /** `?debug` turns the warp keys on. Without it they are four ordinary letters. */
+  set warpKeys(on: boolean) {
+    this.warps = on;
+  }
+
+  /** The warp key that went down since last frame, once. */
+  takeWarp(): string | null {
+    const key = this.warpKey;
+    this.warpKey = null;
+    return key;
+  }
+
+  /** Only the readout asks: what the keyboard and the mouse look like right now. */
+  debug(): string {
+    const keys = [...this.down].join(',') || '—';
+    return `keys ${keys} · pend ${Math.round(this.lookX)} · ${this.dragging ? 'drag' : this.locked ? 'lock' : 'free'}`;
   }
 
   read(): Frame {

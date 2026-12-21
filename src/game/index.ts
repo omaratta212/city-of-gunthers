@@ -30,13 +30,23 @@ const SETTLE = 0.6;
 
 export function createGame(ctx: GameContext): Game {
   const { scene, camera, renderer, ui, world, crowd } = ctx;
+  const flags = new URLSearchParams(location.search);
+  /** `?top` — the stub game's plan view, kept so a build can be photographed without the player camera */
+  const plan = flags.has('top');
+  /** `?debug` — keys that put the player beside a coffee, the couch, or the one Gunther nobody can find */
+  const debug = flags.has('debug');
+  /** the pavement underfoot: the contract's flat 0, or whatever the city says through its spawn */
+  const ground = Number.isFinite(world.spawn.y) ? world.spawn.y : 0;
   const grid = new ColliderGrid(world.colliders);
-  const player = new Player(scene, grid, world.halfSize, world.spawn, 0, createRng(ctx.seed ^ STREAM.body));
+  const player = new Player(scene, grid, world.halfSize, ground, world.spawn, 0, createRng(ctx.seed ^ STREAM.body));
   const rig = new CameraRig(camera, grid);
-  const mugs = new Mugs(placeMugs(createRng(ctx.seed ^ STREAM.place), placementInput(world, grid)));
+  const mugs = new Mugs(placeMugs(createRng(ctx.seed ^ STREAM.place), placementInput(world, grid)), ground);
   const audio = new CityAudio(createRng(ctx.seed ^ STREAM.sound));
   const hud = new Hud(ui, world.colliders, world.halfSize, mugs.total);
-  const perf = new URLSearchParams(location.search).has('perf') ? new Perf(renderer, ui, [player.group, mugs.group]) : null;
+  const perf =
+    flags.has('perf') || debug
+      ? new Perf(renderer, ui, [player.group, mugs.group], debug ? 'debug: [ ] coffees · C couch · O the odd one' : '')
+      : null;
   scene.add(mugs.group);
 
   // --- the day so far ---
@@ -56,9 +66,31 @@ export function createGame(ctx: GameContext): Game {
   let steps = 0;
   let muted = false;
   let hidden = false;
+  /** `?debug`: the coffee the [ and ] keys last landed on */
+  let warpMug = 0;
   const seat: Seat = { x: 0, y: 0, z: 0, yaw: 0 };
   const scratch = new THREE.Vector3();
   const input = new Input(renderer.domElement, () => hud.begin());
+  input.warpKeys = debug;
+  if (plan) {
+    // the plan view wants nothing on the board and no day running behind it
+    hud.setBlank(true);
+  }
+
+  // The day waits with the player. main.ts winds the city's clock every frame and
+  // cannot be told otherwise from here, so until play begins the city is handed a
+  // still dt: the sun and the fountain hold, and the clock on the board does not
+  // jump the moment the title card comes down.
+  let dayHeld = false;
+  if (!plan) {
+    try {
+      const wind = world.update.bind(world);
+      world.update = (dt: number, elapsed: number): void => wind(begun ? dt : 0, elapsed);
+      dayHeld = true;
+    } catch {
+      // a city that cannot be re-wound keeps its own time
+    }
+  }
 
   function begin(): void {
     if (begun) return;
@@ -66,7 +98,7 @@ export function createGame(ctx: GameContext): Game {
     input.started = true;
     audio.wake();
     rig.begin();
-    input.lock();
+    if (!plan) input.lock();
   }
 
   function endTalk(): void {
@@ -95,7 +127,7 @@ export function createGame(ctx: GameContext): Game {
     if (speaker) endTalk();
     findSeat(world.colliders, poi, player.position.x, player.position.z, seat);
     player.sitDown(seat.x, seat.z, seat.yaw);
-    rig.sit(seat.x, TUNE.couch.seatHeight, seat.z, seat.yaw);
+    rig.sit(seat.x, seat.y, seat.z, seat.yaw);
     document.body.dataset.sitting = '1';
     couch = poi;
     audio.sit();
@@ -132,20 +164,69 @@ export function createGame(ctx: GameContext): Game {
     hud.pointBubble((scratch.x * 0.5 + 0.5) * view.width, (-scratch.y * 0.5 + 0.5) * view.height, clear && scratch.z < 1);
   }
 
+  /**
+   * `?debug` only: stand somewhere the game is about to be checked from. The mug
+   * warps stay outside the pickup radius — collecting still needs the walk.
+   */
+  function warp(key: string | null): void {
+    if (!key || !begun || couch) return;
+    if (speaker) endTalk();
+    const stand = (x: number, z: number): boolean => {
+      // a step from the thing, in whichever direction has pavement
+      for (const [ox, oz] of [[1.8, 0], [-1.8, 0], [0, 1.8], [0, -1.8]] as const) {
+        if (player.canStand(x + ox, z + oz)) {
+          player.warpTo(x + ox, z + oz);
+          rig.jumpNow();
+          return true;
+        }
+      }
+      return false;
+    };
+    if (key === 'KeyC') {
+      const sofa = world.pois.find((poi) => poi.kind === 'couch');
+      if (sofa && stand(sofa.position.x, sofa.position.z)) hud.toast(`debug &rarr; ${sofa.name}`);
+    } else if (key === 'KeyO') {
+      const odd = crowd.gunthers.find((g) => g.isOddOne);
+      if (odd && stand(odd.position.x, odd.position.z)) hud.toast('debug &rarr; the odd one. Do not tell the others.');
+    } else {
+      // [ and ] step through the coffees in spawn order
+      const step = key === 'BracketRight' ? 1 : -1;
+      let i = warpMug;
+      do {
+        i = (i + step + mugs.total) % mugs.total;
+      } while (!mugs.standing(i) && i !== warpMug);
+      if (mugs.standing(i)) {
+        warpMug = i;
+        const at = mugs.spots[i];
+        if (stand(at.x, at.z)) hud.toast(`debug &rarr; coffee ${i + 1} / ${mugs.total}`);
+      }
+    }
+  }
+
   function update(dt: number, elapsed: number): void {
     perf?.start();
     const f = input.read();
+    const dbg = perf ? input.debug() : '';
     const p = player.position;
+
+    if (plan) {
+      // the plan view the stub game had: straight down over the middle of town
+      camera.position.set(0, world.halfSize * 1.6, 0.01);
+      camera.lookAt(0, 1.5, 0);
+      camera.fov = 60;
+      camera.updateProjectionMatrix();
+    }
 
     if (!begun) {
       // the title card is up: the clock stands still and the city turns slowly behind it
       player.tick(f, dt, elapsed, rig.behind);
       mugs.update(dt, elapsed, Infinity, Infinity);
-      rig.update(f, dt, p.x, p.y, p.z, 0);
+      if (!plan) rig.update(f, dt, p.x, p.y, p.z, 0);
       perf?.end();
       return;
     }
     play += dt;
+    warp(debug ? input.takeWarp() : null);
 
     if (f.mute) {
       muted = !muted;
@@ -219,6 +300,26 @@ export function createGame(ctx: GameContext): Game {
 
     rig.update(f, dt, p.x, p.y, p.z, player.jog);
     hangNote();
+    if (plan) {
+      // plan view: the camera stays overhead whatever the rig just did
+      camera.position.set(0, world.halfSize * 1.6, 0.01);
+      camera.lookAt(0, 1.5, 0);
+    }
+    if (perf) {
+      const near = crowd.nearest(player.position, Infinity);
+      const mug = mugs.nearestTo(p.x, p.z);
+      perf.at(
+        p.x,
+        p.z,
+        player.heading,
+        rig.behind,
+        dbg,
+        near
+          ? `citizen ${(p.distanceTo(near.position) * 10 | 0) / 10} m (${near.position.x.toFixed(1)}, ${near.position.z.toFixed(1)})`
+          : 'citizen —',
+        mug ? `mug ${(Math.hypot(mug.x - p.x, mug.z - p.z) * 10 | 0) / 10} m (${mug.x.toFixed(1)}, ${mug.z.toFixed(1)})` : 'mug —',
+      );
+    }
     hud.setPrompt(ask);
     hud.setClock(world.timeOfDay() * 24);
     hud.drawMap(p.x, p.z, player.heading);
@@ -226,5 +327,7 @@ export function createGame(ctx: GameContext): Game {
   }
 
   hud.onBegin(begin);
+  // the time at load, and no later until the card goes down: the clock waits with the player
+  hud.setClock(world.timeOfDay() * 24);
   return { playerPosition: player.position, update };
 }

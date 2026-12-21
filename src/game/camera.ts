@@ -31,6 +31,8 @@ export class CameraRig {
   private intro = true;
   private swinging = false;
   private first = true;
+  /** the view follows a warp at once instead of gliding across town */
+  private jump = false;
   /** which way the couch faces, for the swing round to its front */
   private front = 0;
   private readonly baseFov: number;
@@ -52,6 +54,12 @@ export class CameraRig {
   /** The title card went down. The orbit stops where it is. */
   begin(): void {
     this.intro = false;
+  }
+
+  /** `?debug` only: the feet moved across town, so the focus and the lens both go now. */
+  jumpNow(): void {
+    this.first = true;
+    this.jump = true;
   }
 
   /** Seat the view on the couch: look at (x, y, z) from in front of it, the way `face` points. */
@@ -122,8 +130,13 @@ export class CameraRig {
     const room = rayDistance(this.grid, this.focus.x, this.focus.z, hx, hz, this.want * cp, LENS_PAD) / cp;
     const allowed = Math.max(TUNE.dist.closest, room - LENS_PAD);
     const goal = Math.min(this.want, allowed);
-    // in fast, so a wall never swallows the player; back out slowly
-    this.range = damp(this.range, goal, goal < this.range ? 0.04 : 0.7, dt);
+    // in fast, so a wall never swallows the player; back out slowly — a jumped focus takes its camera with it
+    if (this.jump) {
+      this.jump = false;
+      this.range = goal;
+    } else {
+      this.range = damp(this.range, goal, goal < this.range ? 0.04 : 0.7, dt);
+    }
     this.camera.position.set(
       this.focus.x + hx * cp * this.range,
       this.focus.y + Math.sin(this.pitch) * this.range,
