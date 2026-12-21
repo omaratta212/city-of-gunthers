@@ -32,6 +32,8 @@ export class Minimap {
     this.scale = ((SIZE - PAD * 2) / (halfSize * 2)) * this.ratio;
     this.g = this.canvas.getContext('2d');
     this.paint(colliders, halfSize);
+    // the city goes up at once: the arrow only lands on it once there is a player to place
+    this.draw(0, 0, 0);
   }
 
   /** Draw the arrow. Returns at once if it has not moved since the last time. */

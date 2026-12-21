@@ -184,10 +184,10 @@ export const CSS = `
   background: radial-gradient(ellipse at 50% 42%, rgba(16, 24, 20, 0.06) 0%, rgba(12, 18, 15, 0.7) 100%);
 }
 .cog-sheet {
-  position: relative; max-width: min(94vw, 660px); padding: 30px 46px 24px; text-align: center;
+  width: min(94vw, 680px); padding: 30px 46px 24px; text-align: center;
   transform: rotate(-0.5deg); animation: cog-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
 }
-.cog-sheet h1 { font-size: clamp(30px, 6.6vw, 72px); font-weight: 400; line-height: 1; letter-spacing: 0.03em; white-space: nowrap; }
+.cog-sheet h1 { font-size: clamp(26px, 3.7vw + 12px, 54px); font-weight: 400; line-height: 1; letter-spacing: 0.03em; white-space: nowrap; }
 .cog-sheet h1 > span > span { display: inline-block; }
 .cog-sheet h1 > span > span:nth-child(3n + 1) { transform: rotate(-5deg) translateY(1px); }
 .cog-sheet h1 > span > span:nth-child(3n) { transform: rotate(4deg) translateY(-2px); }
@@ -208,6 +208,7 @@ export const CSS = `
 
 .cog-hud[data-hidden="1"] > :not(.cog-title) { opacity: 0; transition: opacity 0.25s; }
 .cog-hud[data-hidden="1"] .cog-toast[data-live="1"] { opacity: 1; }
+.cog-hud[data-blank="1"] > * { display: none; }
 
 @keyframes cog-tick { from { width: 0; height: 0; } to { width: 10px; height: 4px; } }
 @keyframes cog-punch { from { transform: scale(2.2) rotate(-30deg); } to { transform: none; } }

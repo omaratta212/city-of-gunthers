@@ -111,9 +111,8 @@ export class Hud {
       this.stamps.push(stamp);
       stamps.append(stamp);
     }
-    const count = node('p', 'cog-count', '<i class="cog-mug"></i>Mugs <b></b> / ');
+    const count = node('p', 'cog-count', `<i class="cog-mug"></i>Mugs <b>0</b> / ${mugs}`);
     this.tally.textContent = `0 / ${mugs}`;
-    count.append(document.createTextNode(String(mugs)));
     const card = node('div', 'cog-board cog-card', '<h2>Coffee card</h2>');
     card.append(stamps, count);
     const corner = node('div', 'cog-corner');
@@ -288,6 +287,11 @@ export class Hud {
       this.replayOff(this.toastBox);
       if (this.promptLast !== null) this.show(this.prompt, true);
     }
+  }
+
+  /** `?top`, the plan view a build is photographed from: no board at all, not even the title. */
+  setBlank(blank: boolean): void {
+    this.root.dataset.blank = blank ? '1' : '0';
   }
 
   drawMap(x: number, z: number, heading: number): void {
