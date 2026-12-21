@@ -39,7 +39,18 @@ export function createGame(ctx: GameContext): Game {
   const grid = new ColliderGrid(world.colliders);
   const player = new Player(scene, grid, world.halfSize, world.groundAt, world.spawn, 0, createRng(ctx.seed ^ STREAM.body));
   const rig = new CameraRig(camera, grid);
-  const mugs = new Mugs(placeMugs(createRng(ctx.seed ^ STREAM.place), placementInput(world, grid)), world.groundAt);
+  const placeIn = placementInput(world, grid);
+  const placed = placeMugs(createRng(ctx.seed ^ STREAM.place), placeIn);
+  const mugs = new Mugs(placed, world.groundAt);
+  if (debug) {
+    // dev-only, loaded only under ?debug: every mug clear of colliders and walkable-to from the spawn
+    void import('./selfcheck').then(({ checkMugs }) => {
+      const rep = checkMugs(placeIn, grid, placed, world.spawn);
+      (window as unknown as { __mugCheck: unknown }).__mugCheck = { ...rep, spots: placed.map((p) => ({ x: p.x, z: p.z })) };
+      const ok = rep.faults.length === 0 && rep.unreachable.length === 0;
+      console[ok ? 'info' : 'error'](`[debug] mugs: ${rep.total} placed, ${rep.faults.length} faults, ${rep.unreachable.length} unreachable (${rep.cells} walkable cells)`, rep);
+    });
+  }
   const audio = new CityAudio(createRng(ctx.seed ^ STREAM.sound));
   const hud = new Hud(ui, world.colliders, world.halfSize, mugs.total);
   const perf =
