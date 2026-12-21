@@ -1,0 +1,248 @@
+/**
+ * The player: the only non-Gunther in the city. Where the feet are, how fast
+ * they really move, which way the body faces, and whether it is on the couch.
+ */
+import * as THREE from 'three';
+import type { Rng } from '../../lib/rng';
+import { TUNE } from '../config';
+import { clampToCity, moveWithSliding, overlaps, pushOut, type ColliderGrid, type Disk } from '../collision';
+import type { Frame } from '../input';
+import { angleTo, approach, clamp, damp, dampAngle, smooth } from '../math';
+import { blobShadow } from '../textures';
+import { Pose, advance, apply, blend, locomotion, seated } from './animation';
+import { buildPlayer, type PlayerModel } from './model';
+
+export class Player {
+  readonly group = new THREE.Group();
+  /** the feet, on the ground. This is the vector the contract hands to the crowd. */
+  readonly position = new THREE.Vector3();
+  readonly model: PlayerModel;
+  /** true from sitting down until standing up */
+  seated = false;
+  /** 0 → 1 while sitting down, back to 0 while standing up */
+  sit = 0;
+  /** metres/s the feet actually cover — a wall slows the gait with the body */
+  speed = 0;
+  /** radians, 0 = toward +Z */
+  heading = 0;
+  /** how many footfalls so far: the sound plays when it changes */
+  steps = 0;
+  /** something the head turns toward while the feet are still */
+  lookTarget: { x: number; z: number } | null = null;
+
+  private readonly grid: ColliderGrid;
+  private readonly halfSize: number;
+  /** the pavement the feet stand on: the contract's flat 0, or what the city says through its spawn */
+  private readonly ground: number;
+  private readonly rng: Rng;
+  private readonly disk: Disk = { x: 0, z: 0, r: TUNE.radius };
+  /** the step the city allows, handed back without a new object each frame */
+  private readonly slid = { x: 0, z: 0 };
+  /** the dark pool under the feet: a shadow that does not depend on the city's sun */
+  private readonly pool: THREE.Mesh;
+  /** where the feet stand when they are not on the couch */
+  private readonly pos = { x: 0, z: 0 };
+  private readonly seat = { x: 0, z: 0 };
+  private readonly seatYaw = { v: 0 };
+  private readonly standFrom = { x: 0, z: 0 };
+  private course = 0;
+  private phase = 0;
+  private move = 0;
+  /** 0 → 1 as the walk becomes a jog: the camera widens with it */
+  jog = 0;
+  private glance = 0;
+  private beat = 0;
+  private blinkIn = 3;
+  private blinkT = -1;
+  private readonly pose = new Pose();
+
+  constructor(
+    scene: THREE.Scene,
+    grid: ColliderGrid,
+    halfSize: number,
+    ground: number,
+    spawn: THREE.Vector3,
+    heading: number,
+    rng: Rng,
+  ) {
+    this.grid = grid;
+    this.halfSize = halfSize;
+    this.ground = ground;
+    this.rng = rng;
+    this.model = buildPlayer();
+    this.group.add(this.model.group);
+    this.pool = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ map: blobShadow(), transparent: true, opacity: 0.85, depthWrite: false }),
+    );
+    this.pool.position.y = this.ground + 0.03;
+    this.pool.renderOrder = 1;
+    this.group.add(this.pool);
+    scene.add(this.group);
+    this.pos.x = spawn.x;
+    this.pos.z = spawn.z;
+    clampToCity(this.pos, TUNE.radius, halfSize);
+    // the city promises a clear spawn; this is for the day it is wrong
+    this.disk.x = this.pos.x;
+    this.disk.z = this.pos.z;
+    pushOut(this.grid, this.disk);
+    this.pos.x = this.disk.x;
+    this.pos.z = this.disk.z;
+    this.position.set(this.pos.x, this.ground, this.pos.z);
+    this.heading = this.course = heading;
+    this.standFrom.x = this.pos.x;
+    this.standFrom.z = this.pos.z;
+    this.tick({ x: 0, z: 0, jog: false } as Frame, 0, 0, heading);
+  }
+
+  /**
+   * One step. `camYaw` is the camera's orbit angle, which is what "forward"
+   * means to the person at the keyboard.
+   */
+  tick(f: Frame, dt: number, t: number, camYaw: number): void {
+    this.sit = approach(this.sit, this.seated ? 1 : 0, dt / (this.seated ? TUNE.couch.sitTime : TUNE.couch.standTime));
+
+    // --- what the input asks for ---
+    const len = Math.hypot(f.x, f.z);
+    const held = !this.seated && len > 1e-3;
+    const want = held ? len * (f.jog ? TUNE.jog : TUNE.walk) : 0;
+    this.speed = damp(this.speed, want, want > this.speed ? TUNE.speedUp : TUNE.speedDown, dt);
+    if (held) {
+      // input x is screen-right and z screen-backward; both are re-said in the world's terms
+      const wx = Math.sin(camYaw) * f.z + Math.cos(camYaw) * f.x;
+      const wz = Math.cos(camYaw) * f.z - Math.sin(camYaw) * f.x;
+      this.course = dampAngle(this.course, Math.atan2(wx, wz), TUNE.course, dt);
+    }
+    this.heading = dampAngle(this.heading, this.seated ? this.seatYaw.v : this.course, TUNE.turn, dt);
+
+    // --- what the city allows ---
+    const ox = this.pos.x;
+    const oz = this.pos.z;
+    let step = 0;
+    if (this.speed > 1e-3 && !this.seated) {
+      // on a big change of direction the feet wait for the hips: pivot first, then go
+      const go = 0.2 + 0.8 * Math.max(0, Math.cos(this.course - this.heading));
+      step = this.speed * go * dt;
+      this.disk.x = this.pos.x;
+      this.disk.z = this.pos.z;
+      const step2d = moveWithSliding(this.grid, this.disk, Math.sin(this.course) * step, Math.cos(this.course) * step, this.slid);
+      this.pos.x = step2d.x;
+      this.pos.z = step2d.z;
+    }
+    clampToCity(this.pos, TUNE.radius, this.halfSize);
+    const travelled = Math.hypot(this.pos.x - ox, this.pos.z - oz);
+    // a wall that ate most of the step slows the gait with the body
+    if (step > 0 && travelled < step * 0.5) this.speed = damp(this.speed, dt > 0 ? travelled / dt : 0, 0.05, dt);
+
+    // --- gait follows the ground, not the keys ---
+    this.phase = advance(this.phase, this.speed, this.jog, dt);
+    // two footfalls to every cycle: each time the phase crosses a half-turn, a shoe lands
+    const beat = Math.floor(this.phase / Math.PI);
+    if (beat !== this.beat && this.speed > 0.6) this.steps++;
+    this.beat = beat;
+    this.move = damp(this.move, clamp(this.speed / TUNE.walk, 0, 1), 0.13, dt);
+    this.jog = damp(this.jog, clamp((this.speed - TUNE.walk) / (TUNE.jog - TUNE.walk), 0, 1), 0.25, dt);
+
+    // --- where the body is: the feet, or part-way to the couch ---
+    const sx = smooth(0.15, 0.45, this.sit);
+    this.position.set(
+      this.pos.x + (this.seat.x - this.pos.x) * sx,
+      this.ground,
+      this.pos.z + (this.seat.z - this.pos.z) * sx,
+    );
+
+    // --- the small things that make it a person ---
+    const idle = 1 - this.move * 0.6;
+    const wander = 0.35 * Math.sin(t * 0.37) * Math.sin(t * 0.23) * idle;
+    const look = this.lookTarget
+      ? clamp(angleTo(this.heading, Math.atan2(this.lookTarget.x - this.position.x, this.lookTarget.z - this.position.z)), -0.9, 0.9)
+      : wander;
+    this.glance = damp(this.glance, this.seated ? 0 : look, 0.25, dt);
+
+    this.blinkIn -= dt;
+    if (this.blinkIn <= 0) {
+      this.blinkT = 0;
+      this.blinkIn = this.rng.range(2.4, 5.5);
+    }
+    let blink = 1;
+    if (this.blinkT >= 0) {
+      this.blinkT += dt;
+      const u = Math.min(1, this.blinkT / 0.14);
+      blink = 1 - 0.88 * Math.sin(Math.PI * u);
+      if (u >= 1) this.blinkT = -1;
+    }
+
+    // --- pose ---
+    const pose = this.pose;
+    locomotion(pose.walk, this.phase, this.move, this.jog, t, this.glance);
+    const { x, y, z } = this.position;
+    // on the couch only the shoes reach the floor, so the pool shrinks and slides out to them
+    this.pool.position.set(x + Math.sin(this.heading) * 0.5 * sx, this.ground + 0.03, z + Math.cos(this.heading) * 0.5 * sx);
+    this.pool.scale.setScalar(1 - 0.45 * sx);
+    if (this.sit > 0) {
+      seated(pose.seat, t);
+      blend(pose.out, pose.walk, pose.seat, this.sit * this.sit * (3 - 2 * this.sit));
+      apply(this.model, pose.out, x, y, z, this.heading, blink);
+    } else {
+      apply(this.model, pose.walk, x, y, z, this.heading, blink);
+    }
+  }
+
+  /**
+   * Sit on the seat at (x, z), facing `yaw`. The feet remember where they
+   * came from: `standUp` puts them back there when the front is blocked.
+   */
+  sitDown(x: number, z: number, yaw: number): void {
+    this.standFrom.x = this.pos.x;
+    this.standFrom.z = this.pos.z;
+    this.seat.x = x;
+    this.seat.z = z;
+    this.seatYaw.v = yaw;
+    this.seated = true;
+  }
+
+  /** Leave the couch: step off in front of it, unless something stands there. */
+  standUp(): void {
+    if (!this.seated) return;
+    this.seated = false;
+    // still facing the way the couch faces, until the keys say otherwise
+    this.course = this.seatYaw.v;
+    const { x, z } = this.seat;
+    const dx = Math.sin(this.seatYaw.v) * TUNE.couch.standOff;
+    const dz = Math.cos(this.seatYaw.v) * TUNE.couch.standOff;
+    const spots: ReadonlyArray<readonly [number, number]> = [
+      [x + dx, z + dz],
+      [x - dx, z - dz],
+      [x + dz, z - dx],
+      [x - dz, z + dx],
+      [this.standFrom.x, this.standFrom.z],
+      [x, z],
+    ];
+    for (const [sx, sz] of spots) {
+      if (this.canStand(sx, sz)) {
+        this.pos.x = sx;
+        this.pos.z = sz;
+        break;
+      }
+    }
+  }
+
+  /** Is there pavement to stand on at (x, z)? Inside the city, clear of every box. */
+  canStand(x: number, z: number): boolean {
+    const r = TUNE.radius;
+    return Math.abs(x) <= this.halfSize - r && Math.abs(z) <= this.halfSize - r && !overlaps(this.grid, x, z, r);
+  }
+
+  /**
+   * `?debug` only: the feet are somewhere else, standing still. Only called
+   * where `canStand` already said yes — the edge of the city still counts.
+   */
+  warpTo(x: number, z: number): void {
+    this.pos.x = x;
+    this.pos.z = z;
+    clampToCity(this.pos, TUNE.radius, this.halfSize);
+    this.speed = 0;
+    this.move = 0;
+    this.jog = 0;
+  }
+}
