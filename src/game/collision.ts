@@ -37,7 +37,18 @@ export class ColliderGrid {
 
   constructor(boxes: readonly AABB2[], cell: number = TUNE.cell) {
     this.cell = cell;
+    this.fill(boxes);
+  }
+
+  private fill(boxes: readonly AABB2[]): void {
     for (const b of boxes) this.insert(b);
+  }
+
+  /** The grid now holds these boxes, and nothing it held before: walking from the street into a room. */
+  swap(boxes: readonly AABB2[]): void {
+    this.cells.clear();
+    this.all.length = 0;
+    this.fill(boxes);
   }
 
   get count(): number {

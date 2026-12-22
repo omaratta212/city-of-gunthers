@@ -89,7 +89,7 @@ export function createWorld(seed: number): World {
   const bill = buildBillboard(c);
   buildProps(c);
   buildBoundary(c);
-  for (const cf of city.cafes) c.pois.push({ id: cf.id, kind: 'cafe', name: cf.name, position: new THREE.Vector3(cf.x, WALK_Y, cf.z), radius: 2.2 });
+  for (const cf of city.cafes) c.pois.push({ id: cf.id, kind: 'cafe', name: cf.name, position: new THREE.Vector3(cf.x, WALK_Y, cf.z), radius: 2.2, out: { x: cf.dx, z: cf.dz } });
   for (const [, b] of batches) if (!b.asInstances) b.merge(g.kit);
 
   const mesh = (geo: Geo, material: THREE.Material, name: string, cast = false, recv = true): THREE.Mesh | null => {

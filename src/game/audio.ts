@@ -77,6 +77,13 @@ export class CityAudio {
     this.hiss(0.05, 0, 0.018 + 0.02 * jog, 1000 + 200 * foot, 480);
   }
 
+  /** a door and its bell, either way through */
+  door(): void {
+    this.tone(1320, 1320, 0.18, 0, 0.05, 'sine');
+    this.tone(1760, 1760, 0.22, 0.09, 0.04, 'sine');
+    this.hiss(0.08, 0, 0.02, 700, 300);
+  }
+
   hop(): void {
     this.tone(150, 330, 0.11, 0, 0.07, 'sine');
   }

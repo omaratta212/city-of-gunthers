@@ -9,9 +9,9 @@ import { TUNE } from './config';
 import { smooth } from './math';
 import { groundGlow, plume } from './textures';
 
-/** metres: a mug that comes up to your hip. A proper bucket of coffee. */
-const HEIGHT = 0.95;
-const RADIUS = 0.42;
+/** the cup is modelled 0.95 m tall; the one on the street is this fraction of that — a big mug, not a bucket */
+const SIZE = 0.5;
+const HEIGHT = 0.95 * SIZE;
 /** metres: how high the steam climbs — the column that says "coffee, over here" */
 const PLUME = 16;
 /** seconds: one mug's birth, and the pop when one is run through */
@@ -48,11 +48,11 @@ function cupGeometry(): THREE.BufferGeometry {
   paint(body, coffee);
   // a whole ring: the half inside the cup is under the coffee, and so hides itself
   const handle = new THREE.TorusGeometry(0.19, 0.06, 7, 14);
-  handle.translate(RADIUS, HEIGHT * 0.5, 0);
+  handle.translate(0.42, 0.95 * 0.5, 0);
   paint(handle, Infinity);
   const merged = mergeGeometries([body, handle]);
   if (!merged) throw new Error('mug: the cup and the handle would not merge');
-  return merged;
+  return merged.scale(SIZE, SIZE, SIZE);
 }
 
 /** Cream china, a burnt-orange band, a forest-green line — and coffee from `coffee` on. */

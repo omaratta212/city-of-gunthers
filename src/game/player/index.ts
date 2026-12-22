@@ -33,7 +33,7 @@ export class Player {
   private readonly grid: ColliderGrid;
   private readonly halfSize: number;
   /** how high the walkable surface is under a point — the city's curbs, not a flat 0 */
-  private readonly groundAt: (x: number, z: number) => number;
+  private groundAt: (x: number, z: number) => number;
   /** the smoothed height under the feet: a curb is stepped down, not teleported */
   private groundY = 0;
   /** metres/s, up positive: non-zero only in the air */
@@ -334,6 +334,16 @@ export class Player {
    * `?debug` only: the feet are somewhere else, standing still. Only called
    * where `canStand` already said yes — the edge of the city still counts.
    */
+  /** Turn to face a compass bearing at once (the way a heading is measured). */
+  face(heading: number): void {
+    this.heading = this.course = heading;
+  }
+
+  /** The height of the floor from here on: the street's, or a room's. */
+  setGround(fn: (x: number, z: number) => number): void {
+    this.groundAt = fn;
+  }
+
   warpTo(x: number, z: number): void {
     this.pos.x = x;
     this.pos.z = z;

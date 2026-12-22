@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { createWorld } from '../index';
 import { validateWorld } from '../nav';
+import { DAY_SECONDS, START_TOD } from '../sky';
 
 const q = new URLSearchParams(location.search);
 const num = (k: string, d: number): number => (q.has(k) && Number.isFinite(Number(q.get(k))) ? Number(q.get(k)) : d);
@@ -35,7 +36,7 @@ const t0 = performance.now();
 const world = createWorld(num('seed', 1994));
 const buildMs = performance.now() - t0;
 scene.add(world.group);
-world.update(((num('tod', 0.72) - 0.72 + 1) % 1) * 240, 0);
+world.update(((num('tod', 0.72) - START_TOD + 1) % 1) * DAY_SECONDS, 0);
 
 const sp = world.spawn;
 camera.position.copy(vec('cam', [sp.x - 3.5, 5.4, sp.z + 7]));

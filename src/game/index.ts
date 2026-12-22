@@ -13,6 +13,7 @@ import { CityAudio } from './audio';
 import { CameraRig } from './camera';
 import { ColliderGrid, rayDistance } from './collision';
 import { TUNE } from './config';
+import { buildCafe, ROOM, type CafeRoom } from './inside';
 import { Input } from './input';
 import { Mugs } from './mugs';
 import { Perf } from './perf';
@@ -41,7 +42,18 @@ export function createGame(ctx: GameContext): Game {
   const rig = new CameraRig(camera, grid);
   const placeIn = placementInput(world, grid);
   const placed = placeMugs(createRng(ctx.seed ^ STREAM.place), placeIn);
-  const mugs = new Mugs(placed, world.groundAt);
+  // The town's coffees: most stand on the street, a few are kept inside cafés (picked by seed)
+  const TOTAL = placed.length;
+  const KEPT = Math.min(4, TOTAL >> 1);
+  const mugs = new Mugs(placed.slice(0, TOTAL - KEPT), world.groundAt);
+  const cafes = world.pois.filter((poi) => poi.kind === 'cafe');
+  const keepsOne = new Set<number>();
+  {
+    const r = createRng(ctx.seed ^ 0xca5e);
+    while (keepsOne.size < Math.min(KEPT, cafes.length)) keepsOne.add(Math.floor(r.next() * cafes.length));
+  }
+  /** coffees already taken from inside cafés */
+  const emptied = new Set<number>();
   if (debug) {
     // dev-only, loaded only under ?debug: every mug clear of colliders and walkable-to from the spawn
     void import('./selfcheck').then(({ checkMugs }) => {
@@ -52,10 +64,10 @@ export function createGame(ctx: GameContext): Game {
     });
   }
   const audio = new CityAudio(createRng(ctx.seed ^ STREAM.sound));
-  const hud = new Hud(ui, world.colliders, world.halfSize, mugs.total);
+  const hud = new Hud(ui, world.colliders, world.halfSize, TOTAL);
   const perf =
     flags.has('perf') || debug
-      ? new Perf(renderer, ui, [player.group, mugs.group], debug ? 'debug: [ ] coffees · C chair · O the odd one' : '')
+      ? new Perf(renderer, ui, [player.group, mugs.group], debug ? 'debug: [ ] coffees · K café coffee · C chair · O the odd one' : '')
       : null;
   scene.add(mugs.group);
 
@@ -71,6 +83,14 @@ export function createGame(ctx: GameContext): Game {
   let chair: Poi | null = null;
   let foundOdd = false;
   let cardFull = false;
+  /** the café the player is in, if any */
+  /** a door was just used: snap the camera once the feet have moved */
+  let jumpNext = false;
+  let room: CafeRoom | null = null;
+  let roomIdx = -1;
+  const outside = { background: null as THREE.Scene['background'] };
+  /** coffees in hand: the street's and the cafés' */
+  const have = (): number => mugs.collected + emptied.size;
   /** the last place whose name went up, so it does not go up twice on one visit */
   let announced: Poi | null = null;
   let toastAt = -Infinity;
@@ -113,17 +133,70 @@ export function createGame(ctx: GameContext): Game {
     hud.setBubble(null);
   }
 
-  function startTalk(g: CitizenInfo): void {
+  function startTalk(g: CitizenInfo, line?: string): void {
     speaker = g;
     heard = 1;
-    crowd.setTalking(g.id, player.position);
+    if (!room) crowd.setTalking(g.id, player.position);
     player.lookTarget = g.position;
-    hud.setBubble(crowd.lineFor(g.id), g.isOddOne);
+    hud.setBubble(line ?? crowd.lineFor(g.id), g.isOddOne);
     audio.pop(false);
     if (g.isOddOne && !foundOdd) {
       foundOdd = true;
       hud.setQuest('odd', true);
       hud.banner('You found him', 'The Otto who changed his hair. Do not tell the others.');
+      audio.fanfare();
+      allDone();
+    }
+  }
+
+  function enterCafe(idx: number): void {
+    const poi = cafes[idx];
+    if (speaker) endTalk();
+    room = buildCafe((ctx.seed * 2654435761 + idx * 40503) >>> 0, poi.name, keepsOne.has(idx) && !emptied.has(idx));
+    roomIdx = idx;
+    scene.add(room.group);
+    world.group.visible = false;
+    ctx.crowd.group.visible = false;
+    mugs.group.visible = false;
+    outside.background = scene.background;
+    scene.background = new THREE.Color(0x2b1f18);
+    grid.swap(room.solids);
+    player.setGround(() => 0);
+    player.warpTo(room.entry.x, room.entry.z);
+    player.face(Math.PI); // into the room: the door is on the +z wall
+    jumpNext = true; // the body reaches `position` on the next tick: the lens follows then
+    audio.door();
+    hud.arrive(poi.name);
+  }
+
+  function leaveCafe(): void {
+    if (!room) return;
+    if (speaker) endTalk();
+    const poi = cafes[roomIdx];
+    scene.remove(room.group);
+    room.dispose();
+    room = null;
+    grid.swap([...world.colliders, ...world.props]);
+    player.setGround(world.groundAt);
+    world.group.visible = true;
+    ctx.crowd.group.visible = true;
+    mugs.group.visible = true;
+    scene.background = outside.background;
+    const out = poi.out ?? { x: 0, z: 1 };
+    player.warpTo(poi.position.x + out.x * 0.4, poi.position.z + out.z * 0.4);
+    player.face(Math.atan2(out.x, out.z));
+    jumpNext = true; // the body reaches `position` on the next tick: the lens follows then
+    audio.door();
+  }
+
+  /** one more coffee in hand, from wherever it came */
+  function gotOne(): void {
+    audio.mug(have() - 1);
+    hud.setMugs(have());
+    if (have() === TOTAL && !cardFull) {
+      cardFull = true;
+      hud.setQuest('mugs', true);
+      hud.banner('The card is full', `${TOTAL} coffees, no spills. You are officially a regular.`);
       audio.fanfare();
       allDone();
     }
@@ -190,7 +263,12 @@ export function createGame(ctx: GameContext): Game {
       }
       return false;
     };
-    if (key === 'KeyC') {
+    if (key === 'KeyK') {
+      // the next café door (in town order) whose coffee is still inside
+      const at = [...keepsOne].filter((i) => !emptied.has(i));
+      const i = at[0];
+      if (i !== undefined && stand(cafes[i].position.x, cafes[i].position.z)) hud.toast(`debug &rarr; ${cafes[i].name}`);
+    } else if (key === 'KeyC') {
       const sofa = world.pois.find((poi) => poi.kind === 'seat');
       if (sofa && stand(sofa.position.x, sofa.position.z)) hud.toast(`debug &rarr; ${sofa.name}`);
     } else if (key === 'KeyO') {
@@ -255,8 +333,12 @@ export function createGame(ctx: GameContext): Game {
     }
 
     player.tick(f, dt, play, rig.behind);
+    if (jumpNext) {
+      jumpNext = false;
+      rig.jumpNow();
+    }
     // citizens and cabs ease the player aside; walls still get the last word
-    if (!speaker) {
+    if (!speaker && !room) {
       shove.x = 0;
       shove.z = 0;
       crowd.bump(player.position.x, player.position.z, TUNE.radius, shove);
@@ -276,15 +358,12 @@ export function createGame(ctx: GameContext): Game {
     }
 
     // --- coffees ---
-    if (mugs.update(dt, elapsed, p.x, p.z) >= 0) {
-      audio.mug(mugs.collected - 1);
-      hud.setMugs(mugs.collected);
-      if (mugs.collected === mugs.total && !cardFull) {
-        cardFull = true;
-        hud.setQuest('mugs', true);
-        hud.banner('The card is full', `${mugs.total} coffees, no spills. You are officially a regular.`);
-        audio.fanfare();
-        allDone();
+    if (!room && mugs.update(dt, elapsed, p.x, p.z) >= 0) gotOne();
+    if (room) {
+      room.update(dt, elapsed);
+      if (room.mug && room.mug.update(dt, elapsed, p.x, p.z) >= 0) {
+        emptied.add(roomIdx);
+        gotOne();
       }
     }
 
@@ -298,25 +377,51 @@ export function createGame(ctx: GameContext): Game {
           if (heard >= 3) endTalk();
           else {
             heard++;
-            hud.setBubble(crowd.lineFor(speaker.id), speaker.isOddOne);
+            hud.setBubble(room ? room.say(heard) : crowd.lineFor(speaker.id), speaker.isOddOne);
             audio.pop(true);
           }
         } else ask = heard >= 3 ? 'say goodbye' : 'ask again';
       } else {
-        const sofa = play - stoodAt > SETTLE ? seatAtHand(world.pois, p.x, p.z) : null;
-        const near = sofa ? null : crowd.nearest(player.position, TUNE.talk.reach);
-        if (sofa) {
-          ask = 'sit on the chair';
-          if (f.interact) sitDown(sofa);
-        } else if (near) {
-          ask = `talk to ${near.title}`;
-          if (f.interact) startTalk(near);
+        if (room) {
+          // inside: the barista, and the door
+          const b = room.barista.position;
+          const toDoor = Math.hypot(p.x - room.doorX, p.z - ROOM.d / 2);
+          if (p.z > ROOM.d / 2 + 0.25) leaveCafe();
+          else if (Math.hypot(p.x - b.x, p.z - b.z) < TUNE.talk.reach + 0.4) {
+            ask = 'talk to Otto';
+            if (f.interact) startTalk(room.barista, room.say(0));
+          } else if (toDoor < 1.8) {
+            ask = 'go out';
+            if (f.interact) leaveCafe();
+          }
+        } else {
+          const sofa = play - stoodAt > SETTLE ? seatAtHand(world.pois, p.x, p.z) : null;
+          const near = sofa ? null : crowd.nearest(player.position, TUNE.talk.reach);
+          let door = -1;
+          let doorD = Infinity;
+          for (let i = 0; i < cafes.length; i++) {
+            const d = Math.hypot(cafes[i].position.x - p.x, cafes[i].position.z - p.z);
+            if (d < 2.4 && d < doorD) {
+              door = i;
+              doorD = d;
+            }
+          }
+          if (sofa) {
+            ask = 'sit on the chair';
+            if (f.interact) sitDown(sofa);
+          } else if (door >= 0 && (!near || doorD < p.distanceTo(near.position))) {
+            ask = `go into ${cafes[door].name}`;
+            if (f.interact) enterCafe(door);
+          } else if (near) {
+            ask = `talk to ${near.title}`;
+            if (f.interact) startTalk(near);
+          }
         }
       }
     }
 
     // --- places ---
-    const here = placeAt(world.pois, p.x, p.z);
+    const here = room ? null : placeAt(world.pois, p.x, p.z);
     if (!here) announced = null;
     else if (here !== announced && play > FIRST_TOAST && play - toastAt > TUNE.toast) {
       announced = here;
@@ -333,7 +438,7 @@ export function createGame(ctx: GameContext): Game {
       camera.lookAt(0, 1.5, 0);
     }
     if (perf) {
-      const near = crowd.nearest(player.position, Infinity);
+      const near = room ? null : crowd.nearest(player.position, Infinity);
       const mug = mugs.nearestTo(p.x, p.z);
       perf.at(
         p.x,

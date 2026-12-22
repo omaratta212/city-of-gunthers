@@ -51,6 +51,8 @@ export interface Poi {
   position: THREE.Vector3;
   /** Interaction radius in metres. */
   radius: number;
+  /** Cafés only: the unit direction from the door out into the street. */
+  out?: { x: number; z: number };
 }
 
 export interface World {

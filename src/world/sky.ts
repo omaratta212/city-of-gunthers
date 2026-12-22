@@ -3,15 +3,18 @@
  * shadow-casting light that is the sun by day and the moon by night; a
  * hemisphere fill; fog that always matches the horizon.
  *
- * The day is 240 s and starts at golden hour (0.72). Sun rises at 0.27,
- * sets at 0.77; the moon is always where the sun is not.
+ * The day is 720 s of daylight clock, but the night runs at three times the
+ * speed: eight minutes round, five of them light. It starts mid-morning (0.45).
+ * Sun rises at 0.27, sets at 0.77; the moon is always where the sun is not.
  */
 import * as THREE from 'three';
 
 const SUNRISE = 0.27;
 const DAYLEN = 0.5;
-export const DAY_SECONDS = 240;
-export const START_TOD = 0.72;
+export const DAY_SECONDS = 720;
+/** the night passes this many times faster than the day: nobody wants to wait it out */
+const NIGHT_RUSH = 2;
+export const START_TOD = 0.45;
 
 const smooth = (a: number, b: number, x: number): number => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -29,9 +32,9 @@ const PAL = {
   nightHorizon: col(0.05, 0.065, 0.13),
   dayHemiSky: col(0.55, 0.74, 1.0),
   goldHemiSky: col(1.0, 0.74, 0.52),
-  nightHemiSky: col(0.13, 0.17, 0.34),
+  nightHemiSky: col(0.3, 0.38, 0.66),
   dayHemiGround: col(0.62, 0.47, 0.34),
-  nightHemiGround: col(0.09, 0.09, 0.12),
+  nightHemiGround: col(0.16, 0.16, 0.21),
   sunLow: col(1.0, 0.5, 0.18),
   sunHigh: col(1.0, 0.95, 0.86),
   moon: col(0.45, 0.58, 1.0),
@@ -136,7 +139,7 @@ export class Sky {
 
   /** Advances the clock by `dt` seconds and re-lights everything. */
   update(dt: number): void {
-    this.tod = (this.tod + dt / DAY_SECONDS) % 1;
+    this.tod = (this.tod + (dt * (1 + NIGHT_RUSH * this.night)) / DAY_SECONDS) % 1;
     this.u.uTime.value += dt;
     this.apply();
   }
@@ -169,7 +172,7 @@ export class Sky {
 
     // one light: the sun until it is well down, then the moon
     const sunI = 3.1 * smooth(-0.03, 0.22, e);
-    const moonI = 0.5 * smooth(-0.06, -0.14, e) * smooth(0, 0.25, this.moonDir.y);
+    const moonI = 0.95 * smooth(-0.06, -0.14, e) * smooth(0, 0.25, this.moonDir.y);
     const dir = e > -0.06 ? this.sunDir : this.moonDir;
     this.sun.color.copy(e > -0.06 ? sunCol : PAL.moon);
     this.sun.intensity = e > -0.06 ? sunI : moonI;
@@ -178,7 +181,7 @@ export class Sky {
 
     this.hemi.color.copy(mix3(PAL.nightHemiSky, PAL.dayHemiSky, PAL.goldHemiSky));
     this.hemi.groundColor.copy(PAL.nightHemiGround.clone().lerp(PAL.dayHemiGround, day));
-    this.hemi.intensity = 1.25 - 0.35 * night;
+    this.hemi.intensity = 1.25 - 0.1 * night;
 
     this.fog.color.copy(horizon).multiplyScalar(0.96);
     this.fog.near = 90 + 80 * day;

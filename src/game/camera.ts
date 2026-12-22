@@ -54,6 +54,8 @@ export class CameraRig {
   /** The title card went down. The orbit stops where it is. */
   begin(): void {
     this.intro = false;
+    // the card's orbit is a long way back: come in to the walking distance even if the mouse never moves
+    this.want = TUNE.dist.start;
   }
 
   /** `?debug` only: the feet moved across town, so the focus and the lens both go now. */
