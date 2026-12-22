@@ -39,7 +39,9 @@ export function createGame(ctx: GameContext): Game {
   const debug = flags.has('debug');
   const grid = new ColliderGrid([...world.colliders, ...world.props]);
   const player = new Player(scene, grid, world.halfSize, world.groundAt, world.spawn, 0, createRng(ctx.seed ^ STREAM.body));
-  const rig = new CameraRig(camera, grid);
+  // The lens only ever meets walls: a bench or a lamp at foot height never pulls it in
+  const lensGrid = new ColliderGrid(world.colliders);
+  const rig = new CameraRig(camera, lensGrid);
   const placeIn = placementInput(world, grid);
   const placed = placeMugs(createRng(ctx.seed ^ STREAM.place), placeIn);
   // The town's coffees: most stand on the street, a few are kept inside cafés (picked by seed)
@@ -161,6 +163,7 @@ export function createGame(ctx: GameContext): Game {
     outside.background = scene.background;
     scene.background = new THREE.Color(0x2b1f18);
     grid.swap(room.solids);
+    lensGrid.swap(room.solids.filter((b) => b.top === undefined));
     player.setGround(() => 0);
     player.warpTo(room.entry.x, room.entry.z);
     player.face(Math.PI); // into the room: the door is on the +z wall
@@ -177,6 +180,7 @@ export function createGame(ctx: GameContext): Game {
     room.dispose();
     room = null;
     grid.swap([...world.colliders, ...world.props]);
+    lensGrid.swap(world.colliders);
     player.setGround(world.groundAt);
     world.group.visible = true;
     ctx.crowd.group.visible = true;
@@ -239,7 +243,7 @@ export function createGame(ctx: GameContext): Game {
     const dx = scratch.x - cx;
     const dz = scratch.z - cz;
     const reach = Math.hypot(dx, dz);
-    const clear = reach > 0.01 && rayDistance(grid, cx, cz, dx / reach, dz / reach, reach, 0) >= reach - 0.05;
+    const clear = reach > 0.01 && rayDistance(lensGrid, cx, cz, dx / reach, dz / reach, reach, 0) >= reach - 0.05;
     scratch.project(camera);
     const view = hud.viewport;
     hud.pointBubble((scratch.x * 0.5 + 0.5) * view.width, (-scratch.y * 0.5 + 0.5) * view.height, clear && scratch.z < 1);
@@ -407,7 +411,7 @@ export function createGame(ctx: GameContext): Game {
             }
           }
           if (chairPoi) {
-            ask = 'sit on the chair';
+            ask = 'sit in the armchair';
             if (f.interact) sitDown(chairPoi);
           } else if (door >= 0 && (!near || doorD < p.distanceTo(near.position))) {
             ask = `go into ${cafes[door].name}`;

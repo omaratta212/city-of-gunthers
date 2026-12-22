@@ -63,38 +63,36 @@ function chair(c: Ctx): void {
   const O2 = mul(O, 1.07);
   const OD = rgb(CHAIR_DARK);
   inFrame(c, frame(x, WALK_Y, z, Math.PI), () => {
-    // rug: a field with a border, five boxes so nothing overlaps
+    // rug: a field with a border, two boxes so nothing overlaps
     const rug = rgb(RUG);
     const edge = rgb(RUG_EDGE);
-    kit.box(-3, 0, -3.4, 3, 0.04, 2.2, edge);
-    kit.box(-2.7, 0, -3.1, 2.7, 0.045, 1.9, rug);
-    // chair
-    kit.box(-2.45, 0.04, 0.95, 2.45, 0.44, 2.3, OD);
-    kit.box(-2.45, 0.44, 1.95, 2.45, 1.46, 2.32, O);
-    for (const s of [-1, 1]) kit.box(s * 2.45 - 0.5, 0.44, 0.95, s * 2.45, 1.12, 2.32, OD);
-    for (let i = 0; i < 3; i++) {
-      const x0 = -1.95 + i * 1.3;
-      kit.box(x0 + 0.03, 0.44, 1.0, x0 + 1.27, 0.68, 1.94, O2);
-      kit.box(x0 + 0.03, 0.68, 1.72, x0 + 1.27, 1.42, 1.95, O2);
+    kit.box(-2.3, 0, -1.3, 2.3, 0.04, 3.7, edge);
+    kit.box(-2.05, 0, -1.05, 2.05, 0.045, 3.45, rug);
+    // one wingback armchair, deep green velvet. Local z grows towards the back.
+    const brass = rgb(BRASS);
+    kit.box(-0.72, 0.1, 1.2, 0.72, 0.46, 2.28, OD); // the frame under the cushion
+    kit.box(-0.58, 0.46, 1.22, 0.58, 0.68, 2.12, O2); // the seat cushion: top at 0.68
+    kit.box(-0.72, 0.46, 1.98, 0.72, 1.56, 2.32, O); // the back
+    kit.box(-0.56, 1.56, 2.04, 0.56, 1.72, 2.32, O2); // the crest
+    for (const s of [-1, 1]) {
+      kit.box(s * 0.72 - (s < 0 ? 0.2 : 0), 0.46, 1.2, s * 0.72 + (s > 0 ? 0.2 : 0), 1.02, 2.32, OD); // the arm
+      kit.box(s * 0.72 - (s < 0 ? 0.2 : 0), 1.02, 1.95, s * 0.72 + (s > 0 ? 0.2 : 0), 1.5, 2.32, OD); // the wing
+      for (const sz of [1.3, 2.2]) kit.box(s * 0.62 - 0.05, 0, sz - 0.05, s * 0.62 + 0.05, 0.1, sz + 0.05, brass); // the brass feet
     }
-    for (const sx of [-2.2, 2.2]) {
-      for (const sz of [1.15, 2.1]) kit.box(sx - 0.07, 0, sz - 0.07, sx + 0.07, 0.06, sz + 0.07, rgb(0x2a1c12));
-    }
-    // coffee table, a coffee going cold, and the card
+    // a small round table with a coffee going cold, and the card
     const W = rgb(WALNUT);
-    kit.box(-1.3, 0.4, -0.75, 1.3, 0.46, 0.3, W);
-    for (const sx of [-1.18, 1.18]) {
-      for (const sz of [-0.63, 0.18]) kit.box(sx - 0.04, 0, sz - 0.04, sx + 0.04, 0.4, sz + 0.04, W);
-    }
-    cyl(kit, -0.7, 0.46, -0.2, 0.045, 0.04, 0.095, rgb(0xefe4cc), 7);
-    sub(kit, pose(-0.63, 0.53, -0.2, 0, Math.PI / 2, 0), () => kit.addGeometry(new THREE.TorusGeometry(0.035, 0.01, 4, 7), rgb(0xefe4cc)));
+    cyl(kit, -1.4, 0.5, 1.6, 0.3, 0.3, 0.04, W, 10);
+    cyl(kit, -1.4, 0.03, 1.6, 0.04, 0.05, 0.47, W, 6);
+    cyl(kit, -1.4, 0, 1.6, 0.18, 0.18, 0.03, W, 8);
+    cyl(kit, -1.45, 0.54, 1.6, 0.045, 0.04, 0.095, rgb(0xefe4cc), 7);
+    sub(kit, pose(-1.38, 0.64, 1.6, 0, Math.PI / 2, 0), () => kit.addGeometry(new THREE.TorusGeometry(0.035, 0.01, 4, 7), rgb(0xefe4cc)));
     const card = c.tiles.s.reserved;
-    sub(c.g.signB, pose(0.35, 0.46, 0.1, -0.28), () => c.g.signB.plate(-0.15, 0, 0.15, 0.2, 0, card));
-    sub(c.g.signB, pose(0.35, 0.46, -0.1, -0.28, Math.PI, 0), () => c.g.signB.plate(-0.15, 0, 0.15, 0.2, 0, card));
+    sub(c.g.signB, pose(-1.25, 0.545, 1.7, -0.28), () => c.g.signB.plate(-0.15, 0, 0.15, 0.2, 0, card));
+    sub(c.g.signB, pose(-1.25, 0.545, 1.5, -0.28, Math.PI, 0), () => c.g.signB.plate(-0.15, 0, 0.15, 0.2, 0, card));
     // velvet rope behind and beside it. Nobody sits on it. It is being kept.
-    const BR = rgb(BRASS);
+    const BR = brass;
     const rope = rgb(ROPE);
-    const posts: [number, number][] = [[-3.3, 0.2], [-3.2, 2.75], [0, 3.05], [3.2, 2.75], [3.3, 0.2]];
+    const posts: [number, number][] = [[-1.9, 0.5], [-1.9, 2.95], [0, 3.3], [1.9, 2.95], [1.9, 0.5]];
     for (const [px, pz] of posts) {
       cyl(kit, px, 0, pz, 0.17, 0.15, 0.03, BR, 8);
       cyl(kit, px, 0.03, pz, 0.03, 0.028, 0.9, BR, 6);
@@ -106,13 +104,13 @@ function chair(c: Ctx): void {
       limb(kit, ax, 0.93, az, (ax + bx) / 2, 0.8, (az + bz) / 2, 0.024, 0.024, rope, 5);
       limb(kit, (ax + bx) / 2, 0.8, (az + bz) / 2, bx, 0.93, bz, 0.024, 0.024, rope, 5);
     }
-    c.steam.push({ x: x + 0.7, y: WALK_Y + 0.58, z: z + 0.2, size: 0.42, rise: 1.1, n: 4, sway: 0.08 });
+    c.steam.push({ x: x + 1.45, y: WALK_Y + 0.64, z: z - 1.6, size: 0.42, rise: 1.1, n: 4, sway: 0.08 });
   });
-  // solid: nobody walks through THE chair (local z 0.95..2.32 under a π
+  // solid: nobody walks through THE chair (local z 1.2..2.32 under a π
   // frame → world z-2.32..z-0.95), and the marker sits on the cushions so
   // the game's findSeat can find the front face it was approached from
-  c.solid.push({ minX: x - 2.45, maxX: x + 2.45, minZ: z - 2.32, maxZ: z - 0.95 });
-  c.pois.push({ id: 'seat', kind: 'seat', name: 'The Chair', position: new THREE.Vector3(x, WALK_Y, z - 1.5), radius: 2.6 });
+  c.solid.push({ minX: x - 0.92, maxX: x + 0.92, minZ: z - 2.32, maxZ: z - 1.2 });
+  c.pois.push({ id: 'seat', kind: 'seat', name: 'The Reserved Chair', position: new THREE.Vector3(x, WALK_Y, z - 1.6), radius: 2.6 });
 }
 
 function lawns(c: Ctx): void {
