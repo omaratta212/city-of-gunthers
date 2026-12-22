@@ -29,6 +29,29 @@ const STREAM = { place: 0x9e3779b9, body: 0x85ebca6b, sound: 0xc2b2ae35 } as con
 const FIRST_TOAST = 1.5;
 /** After standing up the chair keeps quiet this long, so one press of E is not read as two. */
 const SETTLE = 0.6;
+/** A café's "go into" spot sits this far out from its door; walking in asks for less. */
+const DOOR_OUT = 1.5;
+/** metres out from the door, and metres off its centreline, that still count as at the door */
+const DOOR_AT = 1;
+const DOOR_HALF = 0.9;
+
+/**
+ * True when the player is walking into this café's door. Walking in is how you
+ * get in, as walking out is how you leave — but it has to be into the door:
+ * the "go into" reach runs onto the pavement, and someone passing along it
+ * stays outdoors.
+ */
+function walksInto(cafe: Poi, x: number, z: number, fx: number, fz: number, yaw: number): boolean {
+  const ox = cafe.out?.x ?? 0;
+  const oz = cafe.out?.z ?? 1;
+  // the keys as a direction in the city, worked out the way the player's own step is
+  const wx = Math.sin(yaw) * fz + Math.cos(yaw) * fx;
+  const wz = Math.cos(yaw) * fz - Math.sin(yaw) * fx;
+  if (wx * ox + wz * oz > -0.6) return false; // not headed in: alongside it, or away from it
+  const dx = x - (cafe.position.x - ox * DOOR_OUT);
+  const dz = z - (cafe.position.z - oz * DOOR_OUT);
+  return dx * ox + dz * oz < DOOR_AT && Math.abs(dx * oz - dz * ox) < DOOR_HALF;
+}
 
 export function createGame(ctx: GameContext): Game {
   const { scene, camera, renderer, ui, world, crowd } = ctx;
@@ -90,6 +113,8 @@ export function createGame(ctx: GameContext): Game {
   let jumpNext = false;
   let room: CafeRoom | null = null;
   let roomIdx = -1;
+  /** the door just used: walking in there again waits until the player has stepped clear of it */
+  let doorLatch = -1;
   const outside = { background: null as THREE.Scene['background'] };
   /** coffees in hand: the street's and the cafés' */
   const have = (): number => mugs.collected + emptied.size;
@@ -156,6 +181,7 @@ export function createGame(ctx: GameContext): Game {
     if (speaker) endTalk();
     room = buildCafe((ctx.seed * 2654435761 + idx * 40503) >>> 0, poi.name, keepsOne.has(idx) && !emptied.has(idx));
     roomIdx = idx;
+    doorLatch = idx;
     scene.add(room.group);
     world.group.visible = false;
     ctx.crowd.group.visible = false;
@@ -167,6 +193,7 @@ export function createGame(ctx: GameContext): Game {
     player.setGround(() => 0);
     player.warpTo(room.entry.x, room.entry.z);
     player.face(Math.PI); // into the room: the door is on the +z wall
+    rig.face(0, TUNE.pitch.start); // and the view comes with you: in the doorway, looking down the room
     jumpNext = true; // the body reaches `position` on the next tick: the lens follows then
     audio.door();
     hud.arrive(poi.name);
@@ -179,6 +206,7 @@ export function createGame(ctx: GameContext): Game {
     scene.remove(room.group);
     room.dispose();
     room = null;
+    doorLatch = roomIdx;
     grid.swap([...world.colliders, ...world.props]);
     lensGrid.swap(world.colliders);
     player.setGround(world.groundAt);
@@ -189,6 +217,7 @@ export function createGame(ctx: GameContext): Game {
     const out = poi.out ?? { x: 0, z: 1 };
     player.warpTo(poi.position.x + out.x * 0.4, poi.position.z + out.z * 0.4);
     player.face(Math.atan2(out.x, out.z));
+    rig.face(Math.atan2(out.x, out.z) + Math.PI, TUNE.pitch.start); // over the doorstep, looking out
     jumpNext = true; // the body reaches `position` on the next tick: the lens follows then
     audio.door();
   }
@@ -415,9 +444,12 @@ export function createGame(ctx: GameContext): Game {
               doorD = d;
             }
           }
+          if (doorLatch >= 0 && Math.hypot(cafes[doorLatch].position.x - p.x, cafes[doorLatch].position.z - p.z) > 2.4) doorLatch = -1;
           if (chairPoi) {
             ask = 'sit in the armchair';
             if (f.interact) sitDown(chairPoi);
+          } else if (door >= 0 && door !== doorLatch && walksInto(cafes[door], p.x, p.z, f.x, f.z, rig.behind)) {
+            enterCafe(door);
           } else if (door >= 0 && (!near || doorD < p.distanceTo(near.position))) {
             ask = `go into ${cafes[door].name}`;
             if (f.interact) enterCafe(door);
@@ -439,6 +471,7 @@ export function createGame(ctx: GameContext): Game {
       audio.toast();
     }
 
+    if (speaker) rig.hold(); // a conversation has the floor: the view is not going to swing away mid-sentence
     rig.update(f, dt, p.x, p.y, p.z, player.jog);
     hangNote();
     if (plan) {
@@ -463,7 +496,8 @@ export function createGame(ctx: GameContext): Game {
     }
     hud.setPrompt(ask);
     hud.setClock(world.timeOfDay() * 24);
-    hud.drawMap(p.x, p.z, player.heading);
+    // the map is of the city, and indoors the player is not on it: the arrow waits by the door they are behind
+    if (!room) hud.drawMap(p.x, p.z, player.heading);
     perf?.end();
   }
 

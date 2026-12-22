@@ -34,8 +34,14 @@ const EDGE: Readonly<Record<string, 'interact' | 'jump' | 'mute' | 'hud'>> = {
   KeyM: 'mute',
   KeyH: 'hud',
 };
-/** the largest look step taken at face value; beyond it the browser glitched */
-const LOOK_CAP = 250;
+/**
+ * The largest look step taken at face value, in raw pointer pixels. A bigger
+ * event is taken for a glitch — a warped cursor, a machine waking up — and is
+ * dropped whole rather than trimmed. Trimmed to 250, as before, a glitch still
+ * turned the view by 31° in one frame, and a flick whose steps ran past 250
+ * lost the top of its swing on every step (both measured, injected events).
+ */
+const LOOK_MAX = 600;
 /** `?debug` warps: [ and ] step through the coffees, C is the chair, O the one Gunther, K the next café that keeps a coffee. Never movement. */
 const WARP = new Set(['BracketLeft', 'BracketRight', 'KeyC', 'KeyO', 'KeyK']);
 
@@ -97,8 +103,12 @@ export class Input {
     });
     document.addEventListener('mousemove', (e: MouseEvent) => {
       if (!this.locked && !this.dragging) return;
-      this.lookX += Math.max(-LOOK_CAP, Math.min(LOOK_CAP, e.movementX));
-      this.lookY += Math.max(-LOOK_CAP, Math.min(LOOK_CAP, e.movementY));
+      const mx = e.movementX;
+      const my = e.movementY;
+      // a glitch is not a big flick: it is no part of the look at all
+      if (!Number.isFinite(mx) || !Number.isFinite(my) || Math.max(Math.abs(mx), Math.abs(my)) > LOOK_MAX) return;
+      this.lookX += mx;
+      this.lookY += my;
     });
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === el;

@@ -27,9 +27,10 @@ npm run build    # typecheck + production bundle in dist/
 | Walk | `W` `A` `S` `D` |
 | Jog | `Shift` |
 | Jump | `Space` (hop onto a bench, a hydrant, a planter edge) |
-| Look | mouse (click the title card first; drag if the pointer is not locked) |
+| Look | mouse — and the view settles in behind you as you walk (click the title card first; drag if the pointer is not locked) |
 | Zoom | scroll |
-| Talk to a Gunther, go through a café door, sit in the armchair | `E` |
+| Talk to a Gunther, sit in the armchair | `E` |
+| Go into a café | walk into the door, or `E` at it |
 | Leave a café | walk out of the doorway, or `E` at the door |
 | Sound | `M` |
 | Hide the HUD | `H` |

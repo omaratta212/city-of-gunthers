@@ -24,10 +24,17 @@ export const TUNE = {
   zoom: 1.25,
   /** 1/s — camera follow lag. */
   follow: 9,
+  /**
+   * The auto-follow: after `delay` seconds without the mouse, while the player
+   * walks on, the view comes round behind the way the feet go. It blends in and
+   * out over `blend` seconds, eases the last of the gap with `tau`, and never
+   * turns faster than the feet could walk a circle of `radius` metres.
+   */
+  auto: { delay: 0.5, blend: 0.3, tau: 0.9, radius: 4.5 },
   /** Radians/s — the camera's drift while the title card is up. */
   orbit: 0.12,
   talk: { reach: 2.5, leave: 4, headroom: 2.25 },
-  mugs: { count: 12, spacing: 15, clearance: 1.0, pickup: 1.6, nearCafe: 4, avoidSpawn: 5 },
+  mugs: { count: 12, spacing: 15, clearance: 1.0, pickup: 2.2, nearCafe: 4, avoidSpawn: 5 },
   /** Jump: metres/s up, m/s² down, seconds of grace after leaving a ledge / before landing, metres of kerb that is stepped rather than fallen. */
   jump: { v: 5.2, g: 15, coyote: 0.12, buffer: 0.12, step: 0.3 },
   chair: { seatHeight: 0.68, standOff: 0.95, sitTime: 0.55, standTime: 0.45, reach: 3.2, inset: 0.32 },

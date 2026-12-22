@@ -1,13 +1,14 @@
 /**
  * The third-person camera: an orbit the mouse drives, a distance the wheel
- * sets, and a spot the city is allowed to veto. Nothing here allocates per
+ * sets, and a spot the city is allowed to veto. Left alone while the player
+ * walks, it comes round behind them on its own. Nothing here allocates per
  * frame — the numbers live in fields and only meet a Vector3 at the end.
  */
 import * as THREE from 'three';
 import { TUNE } from './config';
 import { rayDistance, type ColliderGrid } from './collision';
 import type { Frame } from './input';
-import { clamp, damp, dampAngle, smooth } from './math';
+import { angleTo, approach, clamp, damp, dampAngle, smooth } from './math';
 
 /** the camera looks at the chest, so the head clears the top of the frame */
 const FOCUS_HEIGHT = 1.25;
@@ -19,6 +20,14 @@ const LENS_PAD = 0.28;
 const JOG_FOV = 6;
 /** seconds to swing most of the way round when the view is asked to face a seat */
 const SWING = 0.35;
+/**
+ * Radians of look in a frame that still count as the mouse at rest: two pixels
+ * at the locked speed. A finger resting on a trackpad stirs that much, and it
+ * is not the mouse taking the view back.
+ */
+const QUIET = 0.0044;
+/** seconds — how quickly the measured pace of the feet settles */
+const PACE = 0.1;
 
 export class CameraRig {
   private yaw = 0;
@@ -35,6 +44,16 @@ export class CameraRig {
   private jump = false;
   /** which way the chair faces, for the swing round to its front */
   private front = 0;
+  /** seconds since the mouse last moved, while the view is free to follow */
+  private quiet = 0;
+  /** 0 → 1: how far in the auto-follow is just now */
+  private auto = 0;
+  /** where the feet were last frame, and how fast they are going: (x, z) metres per second */
+  private lastX = NaN;
+  private lastZ = NaN;
+  private readonly pace = new THREE.Vector2();
+  /** the game asked this frame that the view keep out: a conversation is on */
+  private held = false;
   private readonly baseFov: number;
   private readonly focus = new THREE.Vector3();
   private readonly seatAt = new THREE.Vector3();
@@ -77,11 +96,27 @@ export class CameraRig {
     this.swinging = false;
   }
 
+  /** The game has the floor this frame, so the auto-follow keeps out of it. */
+  hold(): void {
+    this.held = true;
+  }
+
+  /**
+   * The view takes a bearing now, with no swing through the wall it would pass
+   * on the way: the player has just come through a door into another room.
+   */
+  face(bearing: number, pitch: number): void {
+    this.yaw = bearing;
+    this.pitch = pitch;
+    this.quiet = 0;
+    this.auto = 0;
+  }
+
   /** Put the lens where it belongs for this frame. `jog` runs 0 → 1. */
   update(f: Frame, dt: number, x: number, y: number, z: number, jog: number): void {
     const cam = this.camera;
     cam.up.set(0, 1, 0);
-    const still = f.lookX === 0 && f.lookY === 0 && f.wheel === 0;
+    const still = Math.abs(f.lookX) + Math.abs(f.lookY) < QUIET && f.wheel === 0;
     if (this.intro) {
       // the title card is up: a slow circle at a distance that shows the city off
       this.yaw += TUNE.orbit * dt;
@@ -109,7 +144,18 @@ export class CameraRig {
     if (this.first) {
       this.focus.set(x, chest, z);
       this.first = false;
+      // and the feet start from here too: a warp is not a stride
+      this.lastX = x;
+      this.lastZ = z;
+      this.pace.set(0, 0);
+      this.quiet = 0;
+    } else {
+      this.pace.x = damp(this.pace.x, (x - this.lastX) / dt, PACE, dt);
+      this.pace.y = damp(this.pace.y, (z - this.lastZ) / dt, PACE, dt);
     }
+    this.lastX = x;
+    this.lastZ = z;
+    this.follow(f, dt);
     const follow = TUNE.follow;
     if (this.swinging) {
       this.focus.x = damp(this.focus.x, this.seatAt.x, follow, dt);
@@ -122,6 +168,31 @@ export class CameraRig {
     }
     this.place(dt);
     this.lens(jog);
+  }
+
+  /**
+   * The auto-follow. Left alone, the view lines up behind the way the feet are
+   * going — but only while they go, and in proportion: walking away from the
+   * lens counts in full, side-stepping for a little over half, and backing up
+   * not at all, so `S` stays a step towards the viewer and never flips the
+   * view round. The mouse wins every time: one touch and the follow starts
+   * again from its delay.
+   */
+  private follow(f: Frame, dt: number): void {
+    const a = TUNE.auto;
+    if (this.intro || this.swinging || this.held || Math.abs(f.lookX) + Math.abs(f.lookY) >= QUIET || f.wheel !== 0) this.quiet = 0;
+    else this.quiet += dt;
+    this.held = false;
+    const speed = this.pace.length();
+    // only under the player's own steam: shoved by the crowd, or carried on after letting go, is not a turn
+    const steer = f.x !== 0 || f.z !== 0 ? 1 : 0;
+    this.auto = approach(this.auto, this.quiet < a.delay ? 0 : steer * smooth(-0.6, 0.5, -f.z) * smooth(0.6, 1.6, speed), dt / a.blend);
+    if (this.auto <= 0) return;
+    // the lens belongs behind the travel, whose bearing is measured the way a heading is
+    const err = angleTo(this.yaw, Math.atan2(this.pace.x, this.pace.y) + Math.PI);
+    // a small gap eases shut; a wide one takes no tighter a turn than `radius` at this speed
+    const rate = Math.min(Math.abs(err) / a.tau, speed / a.radius) * this.auto;
+    this.yaw += Math.sign(err) * Math.min(Math.abs(err), rate * dt);
   }
 
   /** Walk back from the focus until the wheel's distance or a wall says stop. */

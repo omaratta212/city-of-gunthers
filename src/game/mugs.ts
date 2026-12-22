@@ -131,7 +131,8 @@ export class Mugs {
     );
     this.cup.castShadow = true;
     this.glow = instanced(
-      new THREE.PlaneGeometry(3, 3).rotateX(-Math.PI / 2),
+      // the glow is the pickup: its rim sits at TUNE.mugs.pickup, so what you see is what counts
+      new THREE.PlaneGeometry(TUNE.mugs.pickup * 2, TUNE.mugs.pickup * 2).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({
         map: groundGlow(),
         transparent: true,
