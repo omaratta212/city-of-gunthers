@@ -16,6 +16,7 @@ import { TUNE } from './config';
 import { buildCafe, ROOM, type CafeRoom } from './inside';
 import { Input } from './input';
 import { Mugs } from './mugs';
+import { DOOR_OUT } from '../world/plan';
 import { Perf } from './perf';
 import { Player } from './player';
 import { SEAT_HIPS } from './player/animation';
@@ -29,8 +30,7 @@ const STREAM = { place: 0x9e3779b9, body: 0x85ebca6b, sound: 0xc2b2ae35 } as con
 const FIRST_TOAST = 1.5;
 /** After standing up the chair keeps quiet this long, so one press of E is not read as two. */
 const SETTLE = 0.6;
-/** A café's "go into" spot sits this far out from its door; walking in asks for less. */
-const DOOR_OUT = 1.5;
+/** A café's "go into" spot sits DOOR_OUT (see world/plan) from its door; walking in asks for less. */
 /** metres out from the door, and metres off its centreline, that still count as at the door */
 const DOOR_AT = 1;
 const DOOR_HALF = 0.9;

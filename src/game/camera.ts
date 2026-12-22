@@ -54,6 +54,7 @@ export class CameraRig {
   private readonly pace = new THREE.Vector2();
   /** the game asked this frame that the view keep out: a conversation is on */
   private held = false;
+  private stir = 0;
   private readonly baseFov: number;
   private readonly focus = new THREE.Vector3();
   private readonly seatAt = new THREE.Vector3();
@@ -116,7 +117,9 @@ export class CameraRig {
   update(f: Frame, dt: number, x: number, y: number, z: number, jog: number): void {
     const cam = this.camera;
     cam.up.set(0, 1, 0);
-    const still = Math.abs(f.lookX) + Math.abs(f.lookY) < QUIET && f.wheel === 0;
+    // exact zero, as it always was: a 1-px drag must still turn the view. The
+    // sub-pixel tolerance lives in `stir` below, where it belongs
+    const still = f.lookX === 0 && f.lookY === 0 && f.wheel === 0;
     if (this.intro) {
       // the title card is up: a slow circle at a distance that shows the city off
       this.yaw += TUNE.orbit * dt;
@@ -149,12 +152,18 @@ export class CameraRig {
       this.lastZ = z;
       this.pace.set(0, 0);
       this.quiet = 0;
-    } else {
+    } else if (dt > 0) {
       this.pace.x = damp(this.pace.x, (x - this.lastX) / dt, PACE, dt);
       this.pace.y = damp(this.pace.y, (z - this.lastZ) / dt, PACE, dt);
     }
+    // three's Timer hands out dt = 0 while the page is hidden; dividing by it
+    // would poison the rig with NaN for good, so a still frame keeps the pace
+    // it had and the next live one measures over the whole gap
     this.lastX = x;
     this.lastZ = z;
+    // a slow drag sums over a tenth of a second and counts as steering; a
+    // stray sub-pixel frame does not. The look itself always lands in full
+    this.stir = this.stir * Math.exp(-dt / 0.1) + Math.abs(f.lookX) + Math.abs(f.lookY);
     this.follow(f, dt);
     const follow = TUNE.follow;
     if (this.swinging) {
@@ -180,8 +189,12 @@ export class CameraRig {
    */
   private follow(f: Frame, dt: number): void {
     const a = TUNE.auto;
-    if (this.intro || this.swinging || this.held || Math.abs(f.lookX) + Math.abs(f.lookY) >= QUIET || f.wheel !== 0) this.quiet = 0;
-    else this.quiet += dt;
+    // the mouse wins outright, not on a fade: any stirring of it stops the
+    // follow where it stands and the delay starts again once it rests
+    if (this.intro || this.swinging || this.held || this.stir > QUIET || f.wheel !== 0) {
+      this.quiet = 0;
+      this.auto = 0;
+    } else this.quiet += dt;
     this.held = false;
     const speed = this.pace.length();
     // only under the player's own steam: shoved by the crowd, or carried on after letting go, is not a turn

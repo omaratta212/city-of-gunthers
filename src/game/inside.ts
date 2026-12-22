@@ -12,6 +12,7 @@ import type { AABB2, CitizenInfo } from '../contracts';
 import { createGunther } from '../citizens';
 import { createRng, type Rng } from '../lib/rng';
 import { Mugs } from './mugs';
+import { TUNE } from './config';
 
 /** the room: metres across (x) and deep (z); the door is on the +z wall */
 export const ROOM = { w: 11, d: 9.5, high: 3.3 } as const;
@@ -293,12 +294,16 @@ export function buildCafe(seed: number, name: string, hasMug: boolean): CafeRoom
   // the coffee on the floor, when this café keeps one: in front of the counter, off every table
   let mug: Mugs | null = null;
   if (hasMug) {
-    // somewhere with a body's width of floor all round it: never wedged between a table and a wall
+    // somewhere with a body's width of floor all round it: never wedged between a table and a
+    // wall, and never within pickup reach of where the door hands you over — a coffee that
+    // pops the moment you step in, before you have seen it, is not a find
     const crowded = (x: number, z: number): boolean =>
       solids.some((b) => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ)) < 0.9) ||
-      Math.hypot(x - doorX, z - HZ) < 1.8;
+      Math.hypot(x - doorX, z - HZ) < 1.2 ||
+      Math.hypot(x - doorX, z - (HZ - 1.5)) < TUNE.mugs.pickup + 0.3;
+    // the fallback keeps that same distance: deep in the room, in front of the counter at worst
     let mx = doorX;
-    let mz = HZ - 2.6;
+    let mz = Math.max(cz + 1.2, HZ - 1.5 - (TUNE.mugs.pickup + 0.35));
     for (let tries = 0; tries < 200; tries++) {
       const x = rng.range(-HX + 1, HX - 1);
       const z = rng.range(cz + 1.2, HZ - 1);

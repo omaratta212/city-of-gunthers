@@ -11,6 +11,9 @@ import { BLOCK, CENTRES, FH, GH, HALF, PARAPET, PLUG_DEPTH, R, WALK, buildLayout
 import { BLADES, CAFE_NAMES, FLAGSHIP } from './names';
 import { BRICKS } from './palette';
 
+/** how far a café's POI stands out from its door: the door, then this, is where a walk-in hands you over */
+export const DOOR_OUT = 1.5;
+
 export interface Rect {
   x0: number;
   z0: number;
@@ -136,7 +139,7 @@ function addFace(c: City, b: Building, r: Rect, d: number, k: number, rng: Rng, 
     const riffs = CAFE_NAMES.length - 1;
     let name = Math.floor(rng.next() * riffs);
     for (let t = 0; t < 8 && (avoid.has(name) || b.used.includes(name)); t++) name = (name + 1) % riffs;
-    const lz = 1.5; // POI sits 1.5 m out from the door
+    const lz = DOOR_OUT; // POI sits 1.5 m out from the door
     const px = f.cx + door * co + lz * si;
     const pz = f.cz - door * si + lz * co;
     if (c.buildings.some((o) => px > o.rect.x0 - 0.1 && px < o.rect.x1 + 0.1 && pz > o.rect.z0 - 0.1 && pz < o.rect.z1 + 0.1)) continue; // no café: another building already owns that doorway
@@ -311,10 +314,13 @@ export function planCity(rng: Rng): City {
 }
 
 /**
- * Central Perk is the coffee house on the plaza, by the reserved chair and the
+ * Central Perk is the coffee house on the plaza by the reserved chair and the
  * statue: whichever café door stands nearest the chair takes the name. It is
- * done after the whole plan is drawn, so the draw — every position, height and
- * blade in the city — is what it was for a seed; only one name changes.
+ * done after the whole plan is drawn, so the layout of a seed — every
+ * position, height and blade, and the rng stream itself — is what it was.
+ * The names are drawn from the 47 riffs rather than the 48 of the Otto
+ * build, so about half the doors read differently than they did; exactly
+ * one of them becomes Central Perk, the same one for a given seed.
  */
 function nameFlagship(c: City): void {
   const d2 = (cf: Cafe): number => (cf.x - c.chair.x) ** 2 + (cf.z - c.chair.z) ** 2;
