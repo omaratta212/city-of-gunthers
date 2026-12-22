@@ -269,8 +269,8 @@ export function createGame(ctx: GameContext): Game {
       const i = at[0];
       if (i !== undefined && stand(cafes[i].position.x, cafes[i].position.z)) hud.toast(`debug &rarr; ${cafes[i].name}`);
     } else if (key === 'KeyC') {
-      const sofa = world.pois.find((poi) => poi.kind === 'seat');
-      if (sofa && stand(sofa.position.x, sofa.position.z)) hud.toast(`debug &rarr; ${sofa.name}`);
+      const chairPoi = world.pois.find((poi) => poi.kind === 'seat');
+      if (chairPoi && stand(chairPoi.position.x, chairPoi.position.z)) hud.toast(`debug &rarr; ${chairPoi.name}`);
     } else if (key === 'KeyO') {
       const odd = crowd.citizens.find((g) => g.isOddOne);
       if (odd && stand(odd.position.x, odd.position.z)) hud.toast('debug &rarr; the odd one. Do not tell the others.');
@@ -395,8 +395,8 @@ export function createGame(ctx: GameContext): Game {
             if (f.interact) leaveCafe();
           }
         } else {
-          const sofa = play - stoodAt > SETTLE ? seatAtHand(world.pois, p.x, p.z) : null;
-          const near = sofa ? null : crowd.nearest(player.position, TUNE.talk.reach);
+          const chairPoi = play - stoodAt > SETTLE ? seatAtHand(world.pois, p.x, p.z) : null;
+          const near = chairPoi ? null : crowd.nearest(player.position, TUNE.talk.reach);
           let door = -1;
           let doorD = Infinity;
           for (let i = 0; i < cafes.length; i++) {
@@ -406,9 +406,9 @@ export function createGame(ctx: GameContext): Game {
               doorD = d;
             }
           }
-          if (sofa) {
+          if (chairPoi) {
             ask = 'sit on the chair';
-            if (f.interact) sitDown(sofa);
+            if (f.interact) sitDown(chairPoi);
           } else if (door >= 0 && (!near || doorD < p.distanceTo(near.position))) {
             ask = `go into ${cafes[door].name}`;
             if (f.interact) enterCafe(door);

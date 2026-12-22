@@ -376,6 +376,8 @@ export function validateWorld(w: NavCheck): string[] {
   });
   pois.forEach((p) =>
     C.forEach((b, k) => {
+      // a seat's marker sits inside the seat's own collider by design: `findSeat` reads it from there
+      if (p.kind === 'seat') return;
       if (inside(b, p.position.x, p.position.z, 0.2)) bad.push(`poi ${p.id} (${p.position.x}, ${p.position.z}) is inside collider ${k}`);
     }),
   );

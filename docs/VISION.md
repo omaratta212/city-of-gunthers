@@ -1,88 +1,75 @@
-# City of Gunthers — vision
+# Ottoville — vision
 
-> "It's like a city of Gunthers." — Phoebe, to Rachel, *The Last One*
+What if every single citizen of a city were the same person. A small, walkable,
+low-poly city where **every citizen is Otto** — the deadpan barista with the
+tall teal quiff, round glasses and mustard apron. The city has organised itself
+around the two things he cares about: coffee, and not being asked about decaf.
 
-What if that were literal. A small, walkable, low-poly city where **every single
-citizen is Gunther** — the deadpan coffee-house manager with the bleached
-platinum hair, the loud shirt and the tie — and the whole city has quietly
-organised itself around the two things he cares about: coffee, and Rachel.
-
-You are the only non-Gunther in town. They have noticed.
+You are the only ordinary person in town. They have noticed.
 
 ## Tone
 
-Deadpan, warm, slightly melancholic. A toy, not a game with a fail state. The
-joke is repetition played completely straight: nobody in the city thinks any of
-this is odd. Wes Anderson symmetry meets a 90s sitcom set at golden hour.
+Deadpan. Symmetrical. Everyone is calm and slightly too close. Nothing is ever
+explained, and nobody is in a hurry. Wes Anderson symmetry meets a small town
+at golden hour: the joke is repetition, not noise.
 
-## Look
-
-- **Stylised low-poly, flat-shaded, chunky.** Readable silhouettes over detail.
-  Everything is procedural geometry + canvas-drawn textures. No asset files.
-- **Palette:** warm brick, brownstone, cream, forest-green awnings, burnt-orange
-  accents (the couch colour), and **platinum yellow-white** — the hair colour —
-  as the city's signature highlight. Golden-hour sun, long shadows, warm window
-  glow at night.
-- **Hair is the logo.** The platinum hair shape must read from 50 m away. It is
-  on people, and it leaks into the architecture.
+- **Palette:** warm brownstone brick and honey light, teal (the quiff, the
+  signs, the café trim), mustard (the apron, the accents) and a deep green (the
+  reserved armchair).
+- **Streets** are all named after him: Otto Blvd, Otto Ave, N Otto Ave, Otto Ter,
+  Otto Pkwy. One is a dead end.
 
 ## The city (about 6×6 blocks, ~240 m across, Greenwich-Village scale)
 
-- **Every storefront is a coffee house.** All of them. Names are near-misses of
-  each other: *Central Perk*, *Centraal Perk*, *Perk Central*, *Central Park
-  Perk*, *Gunther's*, *Gunther's Too*, *Also Gunther's*, *The Other Central
-  Perk*, *Perk*, *Perque*, *Central Perk (Original)*, *Central Perk (Also
-  Original)*. Green awnings, a hand-lettered window sign, warm light inside.
-- **The plaza** at the centre: a fountain, and beside it **the orange couch**,
-  out in the open on a rug, with a small "RESERVED" sign on the coffee table.
-  Nobody sits on it. It is being kept for someone.
-- **The statue:** a giant Gunther, Statue-of-Liberty pose, holding a coffee pot
-  aloft instead of a torch and a tray instead of a tablet. Visible from anywhere.
-- **The RACHEL billboard:** one huge rooftop billboard that just says
-  "RACHEL" in lights with a heart, facing the plaza. The only thing in town that
-  is not about coffee. Some buildings' rooftop satellite dishes all point at it.
-- **Skyline gags:** water towers topped with a platinum hair swoosh; one
-  skyscraper whose crown is the hairdo; chimneys that steam like coffee cups;
-  a giant rooftop mug with rising steam; street signs "Gunther St", "Gunther
-  Ave", "W Gunther St", "Rachel Pl" (a dead end).
-- **Street life props:** hydrants, lampposts, benches (each with one Gunther),
-  newspaper boxes (headline: "LOCAL MAN STILL GUNTHER"), a few trees, yellow
-  taxis.
-- **Day/night cycle** (~4 real minutes per day): golden hour → night with lit
-  windows, neon café signs and the glowing billboard → dawn.
+- **47 coffee houses**, each with its own name and each a little too like the
+  others: *Otto's*, *Also Otto's*, *Otto's, Probably*, *Not That Otto's*,
+  *Otto's (No Relation)*, *Otto's on Otto*, *Ottospresso*, *Ottoccino*…
+- **The plaza** at the centre: a fountain, and beside it **one green wingback
+  armchair behind a velvet rope**. It is reserved. Nobody sits in it. You can.
+  When you do, every Otto within sight stops and stares.
+- **The statue:** a giant Otto holding a pour-over kettle.
+- **The DECAF? billboard:** one huge rooftop billboard that just says "DECAF?"
+  in bulb-lit letters, facing the plaza. The only thing in town that asks.
+- **Street life props:** hydrants, lampposts, benches (each with one Otto),
+  newspaper boxes (*The Daily Otto*: "LOCAL MAN STILL OTTO"), a few trees, yellow taxis.
+  You bump into all of them; some of them you can hop onto.
+- **Inside every café:** one small room (counter, barista, a few tables, a menu
+  with one item and a half), dressed differently from café to café by its seed.
+  Otto is behind the counter. Some of them are keeping a coffee for you.
+- **Day/night cycle** (about eight real minutes per day): morning → golden hour
+  → a night that goes by quicker than the day, with lit windows, lamps and the
+  billboard, bright enough to read the street.
 
-## The Gunthers (~150 on foot + a few in taxis)
+## The Ottos (~150 on foot + a few in taxis)
 
-One body plan — platinum hair, loud patterned shirt, tie, dark trousers — with
-archetype dressing on top. Same face on all of them: two dot eyes, flat mouth.
+Same face, same quiff, one archetype each:
 
-Barista Gunther (apron, tray) · Officer Gunther (cap over the hair, hair still
-visible) · Taxi Gunther (drives) · Business Gunther (briefcase) · Jogger Gunther
-(headband) · Chef Gunther (toque *shaped like the hair*) · Mail Gunther ·
-Construction Gunther (hard hat, hair sticking out) · Tourist Gunther (camera,
-photographing other Gunthers) · Mime Gunther · Old Gunther (cane) · Small
-Gunther (half height, same tie) · Dog-walker Gunther (the dog has the hair) ·
-Pigeons (they have the hair too).
+Otto · Barista Otto · Officer Otto (cap over the quiff, quiff still visible) ·
+Executive Otto · Jogger Otto · Chef Otto (toque *shaped like the quiff*) · Mail
+Otto · Builder Otto · Tourist Otto (photographing other Ottos) · Mime Otto ·
+Old Otto (cane) · Little Otto (half height) · Dog-walker Otto (the dog has the
+quiff) · Cabbie Otto (drives). Pigeons have the quiff too.
 
 They stroll the sidewalks, wait at crossings, queue outside cafés, sit on
-benches. **When you pass close, heads turn and track you.** At the plaza a few
-stand and look up at the billboard.
+benches. **When you pass close, heads turn and track you.** Walk into one and
+they ease you aside; walk into a taxi and it stops, or you are nudged.
 
-Lines when you talk to one — short, deadpan, original, e.g. "Coffee?", "You're
-not from here. You have a different haircut.", "I was an actor once. My
-character died in an avalanche.", "Ezel." (they occasionally mutter Dutch),
-"The couch is reserved.", "Have you seen Rachel? Asking for everyone."
+Lines when you talk to one — short, deadpan, original, e.g. "Coffee?", "You're not
+from here. You are not Otto.", "The chair is reserved. The rope is not a
+suggestion.", "Is it decaf? I will not say."
 
 ## What you do
 
-Third-person wander. WASD + mouse, Shift to jog, E to talk / interact.
+Third-person wander. WASD + mouse, Shift to jog, Space to jump, E to talk, go in
+or out of a café door, and sit.
 
-1. **Find the odd one.** Exactly one Gunther in the city has let the bleach grow
-   out — dark roots, mostly brown hair. Find him among 150. Talking to him ends
-   the hunt: "Don't tell the others."
-2. **Mug run.** 12 oversized coffee mugs are scattered around town (rooftops are
-   out — ground level only). Collect them; HUD counter.
-3. **Sit on the couch.** Press E at the couch. Every Gunther within sight stops
+1. **Find the odd one.** Exactly one Otto in the city has changed his hair —
+   brown roots, only the tips still teal. Find him among 150. Talking to him ends the hunt: "Do not
+   tell the others."
+2. **Coffee run.** 12 mugs are lying around: on the pavement, and inside cafés
+   (ground level only — rooftops are out). Collect them; HUD counter, a chime
+   and a tick on the board.
+3. **Sit in the armchair.** Press E at the rope. Every Otto within sight stops
    and stares at you until you get up.
 
 No timer, no fail state, no score beyond the two counters.
@@ -95,5 +82,5 @@ Module contract: `src/contracts.ts`.
 
 ## Not in v1
 
-Interiors, multiplayer, mobile touch controls, music/voice, saving, any actor
-likeness or show footage/audio/logo. Stylised parody only.
+Multiplayer, mobile touch controls, music/voice, saving, more than one kind of
+café interior, anything that is not Otto.

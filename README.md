@@ -1,15 +1,13 @@
-# City of Gunthers
+# Ottoville
 
-> On the last one, Phebe said to Rachel, "It's like a city of Gunthers."
-> I asked myself: how would that look like?
+A small, walkable city in the browser where every single citizen is Otto: the
+same deadpan barista, tall teal quiff, mustard apron, round glasses. He runs
+every coffee house. He is also every customer. Walk around for five minutes,
+go into a café, sit in the reserved armchair and watch the whole plaza turn to
+stare at you, and find the one Otto who changed his hair.
 
-So here it is. A small, walkable New York in the browser where everyone is a
-Gunther: platinum-haired, deadpan, and somehow always at a coffee shop. Walk
-around for five minutes. Sit on the couch and watch the whole plaza turn to
-stare at you. Find the one Gunther who stopped bleaching.
-
-A personal toy project. Three.js, no assets, no audio files, no actor likenesses
-and no show logos: every mesh, texture and sound is made in code.
+A personal toy project. Three.js, no assets, no audio files: every mesh, texture
+and sound is made in code, and the same `?seed=` always makes the same city.
 
 ## Run it
 
@@ -25,26 +23,33 @@ npm run build    # typecheck + production bundle in dist/
 |---|---|
 | Walk | `W` `A` `S` `D` |
 | Jog | `Shift` |
+| Jump | `Space` (hop onto a bench, a hydrant, a planter edge) |
 | Look | mouse (click the title card first; drag if the pointer is not locked) |
 | Zoom | scroll |
-| Talk to a Gunther, sit on the couch | `E` |
+| Talk to an Otto, go through a café door, sit in the armchair | `E` |
+| Leave a café | walk out of the doorway, or `E` at the door |
 | Sound | `M` |
 | Hide the HUD | `H` |
 
 ## Things to do
 
-- **Coffee run.** 12 mugs are lying around the city. Collect them all.
-- **Find the Gunther who stopped bleaching.** He has brown hair. Do not tell the others.
-- **Sit on the couch** in the plaza. Everyone within 40 m stops and stares.
+- **Coffee run.** 12 mugs are lying around town. Eight are on the street; four
+  are kept inside cafés (which four depends on the seed). Collect them all.
+- **Find the Otto who changed his hair.** He has brown roots. Do not tell the others.
+- **Sit in the armchair** in the plaza, behind the velvet rope. Everyone within
+  40 m stops and stares.
+- Go into a café. The barista is Otto. Talk to him. He has a view on decaf.
 - Read the café names (there are 47 of them per city, and they are all fine).
-- Wait for dusk. The windows, the street lamps and the RACHEL billboard come on.
+- Wait for dusk. The windows, the street lamps and the DECAF? billboard come on.
+
+A day lasts about eight minutes, and the night goes by faster than the day.
 
 ## URL flags
 
 | Flag | What it does |
 |---|---|
 | `?seed=7` | A different city. The same seed always gives the same city. Default `1994`. |
-| `?debug` | Dev tools: `[` `]` warp to the next mug, `C` to the couch, `O` to the odd one; the perf box; and a self-check on load that every mug is clear of colliders and walkable from the spawn (`window.__mugCheck`). Nothing reveals the odd one without it. |
+| `?debug` | Dev tools: `[` `]` warp to the next street mug, `K` to a café that still keeps a coffee, `C` to the armchair, `O` to the odd one; the perf box; and a self-check on load that every mug is clear of colliders and walkable from the spawn (`window.__mugCheck`). Nothing reveals the odd one without it. |
 | `?perf` | Just the perf readout (frame time, draw calls, triangles). |
 | `?top` | Plan view of the whole city. |
 | `?top&nav` | Plan view with the sidewalk graph (cyan) and the road lanes (magenta) drawn on top. |
@@ -56,9 +61,9 @@ only place that knows all three.
 
 | Module | Owns |
 |---|---|
-| `src/world/` | The seeded city: grid layout, brownstones and coffee-house fronts, the plaza, couch, giant statue, RACHEL billboard, lights, sky and day/night; the collider, sidewalk and road graphs; `groundAt` (roads sit 12 cm below the pavement). |
-| `src/gunthers/` | Every citizen: the haircut, shirt atlas, archetypes, the instanced body rig; crowd simulation on the sidewalk graph, taxis, dogs, pigeons; the deadpan lines; `stare()` for the couch. |
-| `src/game/` | The player, camera, collision, mugs and quests, HUD, audio, and the `?debug` tools. |
+| `src/world/` | The seeded city: grid layout, brownstones and coffee-house fronts, the plaza, the armchair, the giant Otto statue, the DECAF? billboard, lights, sky and day/night; the collider, street-furniture, sidewalk and road graphs; `groundAt` (roads sit 12 cm below the pavement). |
+| `src/citizens/` | Every citizen: the quiff, shirt atlas, archetypes, the instanced body rig; crowd simulation on the sidewalk graph, taxis, dogs, pigeons; the deadpan lines; `stare()` for the armchair; `bump()` so nobody walks through anybody. |
+| `src/game/` | The player (walk, jog, jump), camera, collision, mugs and quests, café interiors (`inside.ts`), HUD, audio, and the `?debug` tools. |
 | `src/main.ts` | One renderer, one scene, one clock. Tone mapping, colour space and shadow type are set here, once. |
 | `docs/VISION.md` | What the city is supposed to feel like. |
 
