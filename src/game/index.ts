@@ -271,7 +271,12 @@ export function createGame(ctx: GameContext): Game {
       // the next café door (in town order) whose coffee is still inside
       const at = [...keepsOne].filter((i) => !emptied.has(i));
       const i = at[0];
-      if (i !== undefined && stand(cafes[i].position.x, cafes[i].position.z)) hud.toast(`debug &rarr; ${cafes[i].name}`);
+      if (i !== undefined) {
+        // on the doorstep itself: two doors can be a few metres apart, and E takes the nearest
+        player.warpTo(cafes[i].position.x, cafes[i].position.z);
+        rig.jumpNow();
+        hud.toast(`debug &rarr; ${cafes[i].name}`);
+      }
     } else if (key === 'KeyC') {
       const chairPoi = world.pois.find((poi) => poi.kind === 'seat');
       if (chairPoi && stand(chairPoi.position.x, chairPoi.position.z)) hud.toast(`debug &rarr; ${chairPoi.name}`);
