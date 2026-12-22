@@ -31,7 +31,7 @@ export const CENTRES = [...INNER, ...INNER.slice().reverse().map((v) => -v)]; //
 export const GH = 3.6; // ground floor (the café)
 export const FH = 3.15; // upper floor
 export const PARAPET = 0.7;
-export const PLUG_DEPTH = 14; // the building that ends Rachel Pl
+export const PLUG_DEPTH = 14; // the building that ends Dead End Pl
 
 export interface Stub {
   axis: 'x' | 'z';
@@ -69,10 +69,10 @@ export interface Layout {
 export function streetName(axis: 'x' | 'z', at: number, along: number): string {
   const i = LINES.indexOf(at);
   if (axis === 'z') {
-    return ['Gunther Blvd', 'Gunther Dr', along >= 0 ? 'Gunther Ave' : 'N Gunther Ave', 'Gunther Ter', 'Gunther Pkwy'][i];
+    return ['Otto Blvd', 'Otto Dr', along >= 0 ? 'Otto Ave' : 'N Otto Ave', 'Otto Ter', 'Otto Pkwy'][i];
   }
-  if (at === 0) return along >= 0 ? 'Gunther St' : 'W Gunther St';
-  return ['N Gunther St', 'Gunther Row', 'Gunther St', 'Gunther Way', 'S Gunther St'][i];
+  if (at === 0) return along >= 0 ? 'Otto St' : 'W Otto St';
+  return ['N Otto St', 'Otto Row', 'Otto St', 'Otto Way', 'S Otto St'][i];
 }
 
 const inPlaza = (x: number, z: number): boolean => Math.abs(x) < PLAZA_CURB && Math.abs(z) < PLAZA_CURB;
@@ -98,7 +98,7 @@ export function buildLayout(rng: Rng): Layout {
       for (const side of [1, -1] as const) stubs.push({ axis, at, side });
     }
   }
-  // Rachel Pl: one stub is closed by a building. Never on the main avenues.
+  // Dead End Pl: one stub is closed by a building. Never on the main avenues.
   const deadEnd = stubs.filter((s) => s.at !== 0)[Math.floor(rng.next() * 16)];
   const isDead = (s: Stub): boolean => s.axis === deadEnd.axis && s.at === deadEnd.at && s.side === deadEnd.side;
   for (const s of stubs) {

@@ -31,7 +31,7 @@ export interface SignKit {
 }
 
 const BOARD = ['#0f2a1e', '#16120e', '#efe4cc', '#17403a'];
-const INK = ['#e3b959', '#f3e9d2', '#1d5a3f', '#f7ecc4'];
+const INK = ['#e3b959', '#f3e9d2', '#1d5a3f', '#2fb9b0'];
 const GLOW = ['#ffd98a', '#fff3d6', '#2bff9a', '#fffbe6'];
 const FONT = [
   '700 $px Georgia, "Times New Roman", serif',
@@ -130,7 +130,7 @@ function fascia(g: CanvasRenderingContext2D, x: number, y: number, i: number, gl
     rr(g, x + 10, y + 10, 492, 108, 5);
     g.stroke();
   }
-  swoosh(g, x + 22, y + 40, 34, 48, glow ? '#fffbe6' : '#f7ecc4', glow ? 14 : 0);
+  swoosh(g, x + 22, y + 40, 34, 48, glow ? '#fffbe6' : '#2fb9b0', glow ? 14 : 0);
   const lines = splitName(name);
   if (lines.length === 1) text(g, name, x + 292, y + 66, FONT[st], 70, ink, 400, glow ? 16 : 0);
   else {
@@ -152,7 +152,7 @@ function lettering(g: CanvasRenderingContext2D, x: number, y: number, i: number,
 }
 
 function blade(g: CanvasRenderingContext2D, x: number, y: number, i: number, glow: boolean): void {
-  const ink = glow ? '#fff6d8' : '#f7ecc4';
+  const ink = glow ? '#fff6d8' : '#2fb9b0';
   const blur = glow ? 14 : 0;
   if (glow) {
     g.fillStyle = '#000';
@@ -208,8 +208,8 @@ function street(g: CanvasRenderingContext2D, x: number, y: number, name: string,
   text(g, name.toUpperCase(), x + 384, y + 50, SANS, 58, '#fff', 720);
 }
 
-/** A very small Gunther: two dots, a flat mouth, the swoosh. */
-function tinyGunther(g: CanvasRenderingContext2D, x: number, y: number, s: number): void {
+/** A very small Otto: two dots, a flat mouth, the swoosh. */
+function tinyOtto(g: CanvasRenderingContext2D, x: number, y: number, s: number): void {
   g.fillStyle = '#e9c9a0';
   rr(g, x, y, s, s * 1.15, s * 0.3);
   g.fill();
@@ -219,7 +219,7 @@ function tinyGunther(g: CanvasRenderingContext2D, x: number, y: number, s: numbe
   g.arc(x + s * 0.66, y + s * 0.62, s * 0.055, 0, 7);
   g.fill();
   g.fillRect(x + s * 0.38, y + s * 0.86, s * 0.24, s * 0.045);
-  swoosh(g, x + s * 0.1, y - s * 0.02, s * 0.8, s * 0.3, '#f7ecc4');
+  swoosh(g, x + s * 0.1, y - s * 0.02, s * 0.8, s * 0.3, '#2fb9b0');
 }
 
 function square(g: CanvasRenderingContext2D, x: number, y: number, k: SKey, glow: boolean): void {
@@ -245,25 +245,25 @@ function square(g: CanvasRenderingContext2D, x: number, y: number, k: SKey, glow
       g.strokeStyle = '#d9a93f';
       g.lineWidth = 4;
       g.strokeRect(x + 14, y + 14, 228, 228);
-      text(g, 'GUNTHER', x + 128, y + 84, FONT[3], 56, '#e3b959', 210);
-      text(g, 'MANAGER · FRIEND', x + 128, y + 136, FONT[3], 24, '#e3b959', 210);
-      text(g, 'HE KEPT THE POT ON', x + 128, y + 176, FONT[3], 24, '#e3b959', 210);
+      text(g, 'OTTO', x + 128, y + 84, FONT[3], 56, '#e3b959', 210);
+      text(g, 'BARISTA · MAYOR', x + 128, y + 136, FONT[3], 24, '#e3b959', 210);
+      text(g, 'HE KEPT THE KETTLE ON', x + 128, y + 176, FONT[3], 24, '#e3b959', 210);
       break;
     case 'news':
       if (glow) break;
       g.fillStyle = '#f4f0e6';
       g.fillRect(x, y, 256, 256);
-      text(g, 'THE DAILY GUNTHER', x + 128, y + 26, SERIF, 30, '#1a1714', 236);
+      text(g, 'THE DAILY OTTO', x + 128, y + 26, SERIF, 30, '#1a1714', 236);
       g.fillStyle = '#1a1714';
       g.fillRect(x + 14, y + 46, 228, 3);
       text(g, 'LOCAL MAN', x + 128, y + 82, SANS, 48, '#1a1714', 236);
-      text(g, 'STILL GUNTHER', x + 128, y + 128, SANS, 48, '#1a1714', 236);
+      text(g, 'STILL OTTO', x + 128, y + 128, SANS, 48, '#1a1714', 236);
       g.fillStyle = '#9a948a';
       g.fillRect(x + 14, y + 158, 104, 84);
-      tinyGunther(g, x + 40, y + 170, 52);
+      tinyOtto(g, x + 40, y + 170, 52);
       g.fillStyle = '#5a554e';
       for (let i = 0; i < 5; i++) g.fillRect(x + 130, y + 166 + i * 15, 106 - (i % 3) * 22, 5);
-      text(g, 'Coffee still popular · Rachel still not found · Page 4', x + 128, y + 247, SANS, 13, '#5a554e', 236);
+      text(g, 'Coffee still popular · Decaf still rumoured · Page 4', x + 128, y + 247, SANS, 13, '#5a554e', 236);
       break;
     case 'taxi':
       g.fillStyle = glow ? '#000' : '#f2c21b';
@@ -301,7 +301,7 @@ function square(g: CanvasRenderingContext2D, x: number, y: number, k: SKey, glow
       break;
     case 'logo':
       if (glow) break;
-      swoosh(g, x + 40, y + 48, 176, 150, '#f7ecc4');
+      swoosh(g, x + 40, y + 48, 176, 150, '#2fb9b0');
       break;
   }
 }

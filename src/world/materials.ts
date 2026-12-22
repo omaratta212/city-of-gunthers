@@ -26,7 +26,7 @@ function colourEmissive(mat: THREE.MeshLambertMaterial): void {
       'vec3 totalEmissiveRadiance = emissive * vColor.rgb;',
     );
   };
-  mat.customProgramCacheKey = () => 'gunther-glow';
+  mat.customProgramCacheKey = () => 'otto-glow';
 }
 
 export function createMaterials(kit: SignKit): Mats {

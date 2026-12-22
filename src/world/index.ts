@@ -1,5 +1,5 @@
 /**
- * City of Gunthers — the city.
+ * Ottoville — the city.
  *
  *   plan.ts      seeded data: blocks, buildings, cafés, landmarks
  *   layout.ts    the grid both geometry and navigation are derived from
@@ -32,7 +32,7 @@ import { buildNav, navOverlay, validateWorld } from './nav';
 import { Sky } from './sky';
 import { Particles } from './particles';
 
-/** Lub-dub. One beat every 1.1 s — the billboard's heart. */
+/** Lub-dub. One beat every 1.1 s — the billboard's blink. */
 const beat = (t: number): number => {
   const b = t % 1.1;
   return Math.exp(-(((b - 0.1) / 0.07) ** 2)) + 0.6 * Math.exp(-(((b - 0.34) / 0.08) ** 2));

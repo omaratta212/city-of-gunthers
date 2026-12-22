@@ -1,5 +1,5 @@
 /** City palette. sRGB hex; one place so everything agrees. */
-export const PLATINUM = 0xf7ecc4; // the hair. Also the logo.
+export const QUIFF = 0x22b8aa; // the hair. Also the logo.
 export const BRICKS = [0xa8523c, 0xbb664e, 0x83392c, 0xc47c5c, 0x8f5a42, 0x743d31, 0xac6640, 0x99654b];
 export const LIMESTONE = 0xd9cdb4;
 export const CREAM = 0xefe3c8;
@@ -16,8 +16,8 @@ export const POLE = 0x1f3a2c;
 export const WOOD = 0x8a5a36;
 export const WALNUT = 0x4a2f1e;
 export const HYDRANT = 0xd9622b;
-export const COUCH = 0xd9622b;
-export const COUCH_DARK = 0xb04e1f;
+export const CHAIR = 0xd9622b;
+export const CHAIR_DARK = 0xb04e1f;
 export const RUG = 0x3f6b6a;
 export const RUG_EDGE = 0xe4d2ae;
 export const ROPE = 0x8e2a2a;

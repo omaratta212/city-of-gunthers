@@ -11,7 +11,7 @@ import { clamp, damp, dampAngle, smooth } from './math';
 
 /** the camera looks at the chest, so the head clears the top of the frame */
 const FOCUS_HEIGHT = 1.25;
-/** and on the couch, at the chest of someone sitting: a little above the cushion */
+/** and on the chair, at the chest of someone sitting: a little above the cushion */
 const SEATED_FOCUS = 0.62;
 /** padding around the lens, so a wall never fills the frame edge to edge */
 const LENS_PAD = 0.28;
@@ -33,7 +33,7 @@ export class CameraRig {
   private first = true;
   /** the view follows a warp at once instead of gliding across town */
   private jump = false;
-  /** which way the couch faces, for the swing round to its front */
+  /** which way the chair faces, for the swing round to its front */
   private front = 0;
   private readonly baseFov: number;
   private readonly focus = new THREE.Vector3();
@@ -62,7 +62,7 @@ export class CameraRig {
     this.jump = true;
   }
 
-  /** Seat the view on the couch: look at (x, y, z) from in front of it, the way `face` points. */
+  /** Seat the view on the chair: look at (x, y, z) from in front of it, the way `face` points. */
   sit(x: number, y: number, z: number, face: number): void {
     this.seatAt.set(x, y + SEATED_FOCUS, z);
     // the lens goes where the seated player is looking, so it sees their face
@@ -70,7 +70,7 @@ export class CameraRig {
     this.swinging = true;
   }
 
-  /** Off the couch: the orbit is the keyboard's again. */
+  /** Off the chair: the orbit is the keyboard's again. */
   stand(): void {
     this.swinging = false;
   }
@@ -97,7 +97,7 @@ export class CameraRig {
       this.want = clamp(this.want + f.wheel * TUNE.zoom, TUNE.dist.min, TUNE.dist.max);
     }
     if (this.swinging) {
-      // on the couch the view stays a portrait: a little zoom is allowed, no more
+      // on the chair the view stays a portrait: a little zoom is allowed, no more
       const cushion = TUNE.dist.cushion;
       this.want = clamp(this.want, TUNE.dist.seated - cushion, TUNE.dist.seated + cushion);
     }

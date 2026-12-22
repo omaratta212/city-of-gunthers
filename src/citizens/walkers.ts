@@ -1,6 +1,6 @@
 /** Pedestrian simulation: graph-walking, lateral lanes, soft avoidance, idling at POIs. No rendering in here. */
 import * as THREE from 'three';
-import type { GuntherInfo, PathNode, Poi, World } from '../contracts';
+import type { CitizenInfo, PathNode, Poi, World } from '../contracts';
 import type { Rng } from '../lib/rng';
 import type { Look, Pose } from './rig';
 
@@ -10,7 +10,7 @@ const damp = (k: number, dt: number) => 1 - Math.exp(-k * dt);
 export type Mode = 'walk' | 'idle' | 'talk' | 'stare';
 
 export interface Walker {
-  info: GuntherInfo;
+  info: CitizenInfo;
   look: Look;
   x: number; z: number; yaw: number;
   a: number; b: number;
@@ -31,7 +31,7 @@ export interface Graph {
   poiAt: (Poi | null)[];
 }
 
-const IDLE_KINDS = new Set(['cafe', 'couch', 'billboard']);
+const IDLE_KINDS = new Set(['cafe', 'seat', 'billboard']);
 
 export function buildGraph(world: World): Graph {
   const nodes = world.sidewalks;

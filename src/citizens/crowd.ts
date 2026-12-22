@@ -1,6 +1,6 @@
 /** createCrowd: assembles looks, rig, walkers, taxis, dogs and pigeons into the Crowd contract. */
 import * as THREE from 'three';
-import type { Crowd, GuntherInfo, World } from '../contracts';
+import type { Crowd, CitizenInfo, World } from '../contracts';
 import { createRng } from '../lib/rng';
 import { ARCHETYPES, byId } from './archetypes';
 import { makeAtlas } from './atlas';
@@ -14,7 +14,7 @@ import {
 
 const MAX_CROWD = 150;
 const FAR = 80;
-/** how far the couch stare reaches */
+/** how far the chair stare reaches */
 const STARE_R = 40;
 
 export function createCrowd(world: World, seed: number): Crowd {
@@ -26,8 +26,8 @@ export function createCrowd(world: World, seed: number): Crowd {
   const atlas = makeAtlas(createRng(seed ^ 0xa71a5));
 
   const group = new THREE.Group();
-  group.name = 'gunthers';
-  const gunthers: GuntherInfo[] = [];
+  group.name = 'citizens';
+  const citizens: CitizenInfo[] = [];
   const looks: Look[] = [];
   const walkers: Walker[] = [];
 
@@ -48,7 +48,7 @@ export function createCrowd(world: World, seed: number): Crowd {
 
   for (let i = 0; i < count; i++) {
     const odd = i === oddIndex;
-    const arch = odd ? byId('gunther') : i < bag.length ? bag[i] : pickArch();
+    const arch = odd ? byId('otto') : i < bag.length ? bag[i] : pickArch();
     const look = makeLook(rng, arch, atlas, odd);
     let a = rng.int(0, nodes.length - 1);
     if (odd) a = oddNode;
@@ -57,8 +57,8 @@ export function createCrowd(world: World, seed: number): Crowd {
     const A = nodes[a], B = nodes[b];
     const sx = A.x + (B.x - A.x) * t, sz = A.z + (B.z - A.z) * t;
     const gy = world.groundAt(sx, sz);
-    const info: GuntherInfo = {
-      id: i, variant: arch.id, title: odd ? 'Gunther' : arch.title,
+    const info: CitizenInfo = {
+      id: i, variant: arch.id, title: odd ? 'Otto' : arch.title,
       position: new THREE.Vector3(sx, gy, sz), isOddOne: odd, inVehicle: false,
       height: 2.1 * look.scale,
     };
@@ -70,7 +70,7 @@ export function createCrowd(world: World, seed: number): Crowd {
     };
     w.v = w.speed;
     if (!odd) {
-      // ~15% start loitering at a café / couch / billboard node
+      // ~15% start loitering at a café / chair / billboard node
       const idleNodes = nodes.map((_, k) => k).filter((k) => graph.poiAt[k]);
       if (idleNodes.length && rng.chance(0.15)) {
         const k = rng.pick(idleNodes), poi = graph.poiAt[k]!;
@@ -83,7 +83,7 @@ export function createCrowd(world: World, seed: number): Crowd {
         info.position.set(w.x, w.gy, w.z);
       }
     }
-    gunthers.push(info); looks.push(look); walkers.push(w);
+    citizens.push(info); looks.push(look); walkers.push(w);
   }
 
   // ── taxis (+ drivers as extra instances in the same rig) ──────
@@ -93,8 +93,8 @@ export function createCrowd(world: World, seed: number): Crowd {
     const arch = byId('taxi-driver');
     const look = makeLook(rng, arch, atlas, false);
     look.scale = 0.8;
-    const id = gunthers.length;
-    gunthers.push({ id, variant: arch.id, title: arch.title, position: new THREE.Vector3(), isOddOne: false, inVehicle: true, height: 2.1 * look.scale });
+    const id = citizens.length;
+    citizens.push({ id, variant: arch.id, title: arch.title, position: new THREE.Vector3(), isOddOne: false, inVehicle: true, height: 2.1 * look.scale });
     looks.push(look); driverIdx.push(id);
   }
 
@@ -159,12 +159,12 @@ export function createCrowd(world: World, seed: number): Crowd {
 
   return {
     group,
-    gunthers,
+    citizens,
     nearest(pos, maxDist) {
-      let best: GuntherInfo | null = null, bd = maxDist * maxDist;
+      let best: CitizenInfo | null = null, bd = maxDist * maxDist;
       for (let i = 0; i < count; i++) {
-        const p = gunthers[i].position; const dx = p.x - pos.x, dz = p.z - pos.z; const d = dx * dx + dz * dz;
-        if (d < bd) { bd = d; best = gunthers[i]; }
+        const p = citizens[i].position; const dx = p.x - pos.x, dz = p.z - pos.z; const d = dx * dx + dz * dz;
+        if (d < bd) { bd = d; best = citizens[i]; }
       }
       return best;
     },
@@ -177,7 +177,7 @@ export function createCrowd(world: World, seed: number): Crowd {
       if (facing) w.face = Math.atan2(facing.x - w.x, facing.z - w.z);
     },
     lineFor(id) {
-      const g = gunthers[id];
+      const g = citizens[id];
       return g ? pickLine(lineState, id, g.variant, g.isOddOne) : 'Mm.';
     },
     stare(focus) { stareAt = focus; },
@@ -185,7 +185,7 @@ export function createCrowd(world: World, seed: number): Crowd {
     update(dt, elapsed, mainPlayer) {
       const t0 = performance.now();
       dt = Math.min(dt, 0.1); frameNo++;
-      rig.setNight(world.night()); // platinum reads a little brighter after dark
+      rig.setNight(world.night()); // teal reads a little brighter after dark
       const player = mainPlayer;
       grid.clear();
       for (let i = 0; i < count; i++) grid.add(i, walkers[i].x, walkers[i].z);
@@ -194,7 +194,7 @@ export function createCrowd(world: World, seed: number): Crowd {
         avoid(i);
         const dx = player.x - w.x, dz = player.z - w.z;
         const d = Math.hypot(dx, dz);
-        // the couch stare: on-foot Gunthers within range stop and face the player
+        // the chair stare: on-foot Ottos within range stop and face the player
         const inStare = stareAt !== null && d < STARE_R;
         if (inStare !== (w.mode === 'stare')) {
           if (inStare) { w.before = w.mode; w.mode = 'stare'; }
@@ -217,7 +217,7 @@ export function createCrowd(world: World, seed: number): Crowd {
       taxis.update(dt, elapsed);
       for (let k = 0; k < driverIdx.length; k++) {
         taxis.seat(k, seat);
-        const id = driverIdx[k], g = gunthers[id];
+        const id = driverIdx[k], g = citizens[id];
         g.position.set(seat.x, seat.y, seat.z);
         const dx = player.x - seat.x, dz = player.z - seat.z, d = Math.hypot(dx, dz);
         const hy = d < 8 ? THREE.MathUtils.clamp(wrap(Math.atan2(dx, dz) - seat.yaw), -1.2, 1.2) : 0;

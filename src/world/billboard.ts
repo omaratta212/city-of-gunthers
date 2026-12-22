@@ -1,8 +1,8 @@
 /**
- * The RACHEL billboard. A rooftop board on the north side of the plaza, facing
- * south: cream board, deep-red frame, "RACHEL" in bulb-outlined Didot, a red
- * heart with bulbs, a signature nobody will read from the street. At night
- * the bulbs and the heart come on, and the heart beats.
+ * The DECAF? billboard. A rooftop board on the north side of the plaza, facing
+ * south: cream board, teal frame, "DECAF?" in bulb-outlined Didot, a mug
+ * with bulbs, a signature nobody will read from the street. At night
+ * the bulbs and the mug come on.
  */
 import * as THREE from 'three';
 import { WALK_Y } from './layout';
@@ -24,11 +24,17 @@ function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContex
   return [c, g];
 }
 
-function heart(g: CanvasRenderingContext2D, cx: number, cy: number, s: number): void {
+/** A mug in outline: a body, a block handle, and the steam is left to the particles. */
+function mug(g: CanvasRenderingContext2D, cx: number, cy: number, s: number): void {
   g.beginPath();
-  g.moveTo(cx, cy + s * 0.78);
-  g.bezierCurveTo(cx - s * 1.32, cy - s * 0.2, cx - s * 0.62, cy - s * 1.05, cx, cy - s * 0.38);
-  g.bezierCurveTo(cx + s * 0.62, cy - s * 1.05, cx + s * 1.32, cy - s * 0.2, cx, cy + s * 0.78);
+  g.moveTo(cx - s * 0.9, cy - s * 0.7);
+  g.lineTo(cx + s * 0.7, cy - s * 0.7);
+  g.lineTo(cx + s * 0.7, cy - s * 0.35);
+  g.lineTo(cx + s * 1.3, cy - s * 0.35);
+  g.lineTo(cx + s * 1.3, cy + s * 0.3);
+  g.lineTo(cx + s * 0.7, cy + s * 0.3);
+  g.lineTo(cx + s * 0.55, cy + s * 0.9);
+  g.lineTo(cx - s * 0.75, cy + s * 0.9);
   g.closePath();
 }
 
@@ -68,7 +74,7 @@ function billboardArt(): { map: THREE.CanvasTexture; glow: THREE.CanvasTexture }
   let px = 700;
   for (;;) {
     mg.font = FONT.replace('$', String(px));
-    if (mg.measureText('RACHEL').width <= 1380 || px < 60) break;
+    if (mg.measureText('DECAF?').width <= 1380 || px < 60) break;
     px = Math.floor(px * 0.95);
   }
   const font = FONT.replace('$', String(px));
@@ -77,9 +83,9 @@ function billboardArt(): { map: THREE.CanvasTexture; glow: THREE.CanvasTexture }
   mg.fillStyle = mg.strokeStyle = '#fff';
   mg.lineWidth = 28;
   mg.font = font;
-  mg.fillText('RACHEL', 760, 540);
-  mg.strokeText('RACHEL', 760, 540);
-  heart(mg, 1725, 520, 225);
+  mg.fillText('DECAF?', 760, 540);
+  mg.strokeText('DECAF?', 760, 540);
+  mug(mg, 1725, 520, 225);
   mg.fill();
   mg.stroke();
 
@@ -105,13 +111,13 @@ function billboardArt(): { map: THREE.CanvasTexture; glow: THREE.CanvasTexture }
   // day: cream board, red frame, red letters, bulbs everywhere
   dg.fillStyle = '#f4e8cf';
   dg.fillRect(0, 0, 2048, 1024);
-  dg.strokeStyle = '#a8202a';
+  dg.strokeStyle = '#17757a';
   dg.lineWidth = 20;
   dg.strokeRect(104, 104, 1840, 816);
-  dg.fillStyle = '#b3242c';
+  dg.fillStyle = '#17757a';
   dg.font = font;
-  dg.fillText('RACHEL', 760, 540);
-  heart(dg, 1725, 520, 225);
+  dg.fillText('DECAF?', 760, 540);
+  mug(dg, 1725, 520, 225);
   dg.fill();
   dg.fillStyle = '#ffe9a6';
   dg.strokeStyle = '#7a5a1a';
@@ -120,17 +126,17 @@ function billboardArt(): { map: THREE.CanvasTexture; glow: THREE.CanvasTexture }
   dg.drawImage(bulbs(mc, false), 0, 0);
   dg.fillStyle = '#6b5a44';
   dg.font = 'italic 700 54px "Snell Roundhand", "Brush Script MT", cursive';
-  dg.fillText('— G.', 1880, 900);
+  dg.fillText('— O.', 1880, 900);
 
   // night: only what glows
   ng.fillStyle = '#000';
   ng.fillRect(0, 0, 2048, 1024);
-  ng.shadowColor = '#ff5a66';
+  ng.shadowColor = '#4be0d6';
   ng.shadowBlur = 40;
-  ng.fillStyle = 'rgba(255,96,108,0.34)';
+  ng.fillStyle = 'rgba(75,224,214,0.34)';
   ng.font = font;
-  ng.fillText('RACHEL', 760, 540);
-  heart(ng, 1725, 520, 225);
+  ng.fillText('DECAF?', 760, 540);
+  mug(ng, 1725, 520, 225);
   ng.fill();
   ng.shadowBlur = 0;
   ng.drawImage(bulbs(mc, true), 0, 0);
@@ -183,6 +189,6 @@ export function buildBillboard(c: Ctx): THREE.Mesh {
   const mesh = new THREE.Mesh(panel.build(), mat);
   mesh.castShadow = true;
   mesh.name = 'billboard';
-  c.pois.push({ id: 'billboard', kind: 'billboard', name: 'The RACHEL Billboard', position: new THREE.Vector3(x, WALK_Y, z + 5.4), radius: 18 });
+  c.pois.push({ id: 'billboard', kind: 'billboard', name: 'The DECAF? Billboard', position: new THREE.Vector3(x, WALK_Y, z + 5.4), radius: 18 });
   return mesh;
 }

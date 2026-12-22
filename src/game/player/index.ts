@@ -1,6 +1,6 @@
 /**
- * The player: the only non-Gunther in the city. Where the feet are, how fast
- * they really move, which way the body faces, and whether it is on the couch.
+ * The player: the only non-Otto in the city. Where the feet are, how fast
+ * they really move, which way the body faces, and whether it is on the chair.
  */
 import * as THREE from 'three';
 import type { Rng } from '../../lib/rng';
@@ -36,7 +36,7 @@ export class Player {
   private readonly groundAt: (x: number, z: number) => number;
   /** the smoothed height under the feet: a curb is stepped down, not teleported */
   private groundY = 0;
-  /** the baseline the couch puts the feet at (hips at cushion height) */
+  /** the baseline the chair puts the feet at (hips at cushion height) */
   private seatY = 0;
   private readonly rng: Rng;
   private readonly disk: Disk = { x: 0, z: 0, r: TUNE.radius };
@@ -44,7 +44,7 @@ export class Player {
   private readonly slid = { x: 0, z: 0 };
   /** the dark pool under the feet: a shadow that does not depend on the city's sun */
   private readonly pool: THREE.Mesh;
-  /** where the feet stand when they are not on the couch */
+  /** where the feet stand when they are not on the chair */
   private readonly pos = { x: 0, z: 0 };
   private readonly seat = { x: 0, z: 0 };
   private readonly seatYaw = { v: 0 };
@@ -105,7 +105,7 @@ export class Player {
    * means to the person at the keyboard.
    */
   tick(f: Frame, dt: number, t: number, camYaw: number): void {
-    this.sit = approach(this.sit, this.seated ? 1 : 0, dt / (this.seated ? TUNE.couch.sitTime : TUNE.couch.standTime));
+    this.sit = approach(this.sit, this.seated ? 1 : 0, dt / (this.seated ? TUNE.chair.sitTime : TUNE.chair.standTime));
 
     // --- what the input asks for ---
     const len = Math.hypot(f.x, f.z);
@@ -148,11 +148,11 @@ export class Player {
     this.move = damp(this.move, clamp(this.speed / TUNE.walk, 0, 1), 0.13, dt);
     this.jog = damp(this.jog, clamp((this.speed - TUNE.walk) / (TUNE.jog - TUNE.walk), 0, 1), 0.25, dt);
 
-    // --- where the body is: the feet, or part-way to the couch ---
+    // --- where the body is: the feet, or part-way to the chair ---
     const sx = smooth(0.15, 0.45, this.sit);
     const bx = this.pos.x + (this.seat.x - this.pos.x) * sx;
     const bz = this.pos.z + (this.seat.z - this.pos.z) * sx;
-    // the ground follows: curbs step, and the couch lifts the baseline to the cushions
+    // the ground follows: curbs step, and the chair lifts the baseline to the cushions
     const under = this.groundAt(bx, bz);
     this.groundY = damp(this.groundY, under + (this.seatY - under) * sx, 12, dt);
     this.position.set(bx, this.groundY, bz);
@@ -182,7 +182,7 @@ export class Player {
     const pose = this.pose;
     locomotion(pose.walk, this.phase, this.move, this.jog, t, this.glance);
     const { x, y, z } = this.position;
-    // on the couch only the shoes reach the floor, so the pool shrinks and slides out to them
+    // on the chair only the shoes reach the floor, so the pool shrinks and slides out to them
     const px = x + Math.sin(this.heading) * 0.5 * sx;
     const pz = z + Math.cos(this.heading) * 0.5 * sx;
     this.pool.position.set(px, this.groundAt(px, pz) + 0.03, pz);
@@ -212,15 +212,15 @@ export class Player {
     this.seated = true;
   }
 
-  /** Leave the couch: step off in front of it, unless something stands there. */
+  /** Leave the chair: step off in front of it, unless something stands there. */
   standUp(): void {
     if (!this.seated) return;
     this.seated = false;
-    // still facing the way the couch faces, until the keys say otherwise
+    // still facing the way the chair faces, until the keys say otherwise
     this.course = this.seatYaw.v;
     const { x, z } = this.seat;
-    const dx = Math.sin(this.seatYaw.v) * TUNE.couch.standOff;
-    const dz = Math.cos(this.seatYaw.v) * TUNE.couch.standOff;
+    const dx = Math.sin(this.seatYaw.v) * TUNE.chair.standOff;
+    const dz = Math.cos(this.seatYaw.v) * TUNE.chair.standOff;
     const spots: ReadonlyArray<readonly [number, number]> = [
       [x + dx, z + dz],
       [x - dx, z - dz],

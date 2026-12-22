@@ -84,7 +84,7 @@ function newsUnit(col: number): THREE.BufferGeometry {
 
 /** Every name a street blade can carry (the sign atlas needs the list up front). */
 export function streetNames(L: Layout): string[] {
-  const out: string[] = ['Rachel Pl'];
+  const out: string[] = ['Dead End Pl'];
   for (const x of L.lines) {
     for (const z of L.lines) {
       if (x === 0 && z === 0) continue;
@@ -202,7 +202,7 @@ export function buildProps(c: Ctx): void {
       for (const s of L.stubs) {
         const here = s.axis === 'z' ? s.at === x && s.side * LINE[1] === z : s.at === z && s.side * LINE[1] === x;
         if (!here) continue;
-        blade(px, pz, 3.26, isDead(s) ? 'Rachel Pl' : streetName(s.axis, s.at, s.side * HALF), s.axis === 'z' ? 0 : Math.PI / 2);
+        blade(px, pz, 3.26, isDead(s) ? 'Dead End Pl' : streetName(s.axis, s.at, s.side * HALF), s.axis === 'z' ? 0 : Math.PI / 2);
         if (isDead(s)) {
           const ry = s.axis === 'z' ? (s.side > 0 ? Math.PI : 0) : s.side > 0 ? -Math.PI / 2 : Math.PI / 2;
           inFrame(c, frame(px, 0, pz, ry), () => {

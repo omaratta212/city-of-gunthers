@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { HALF, ROAD_Y, R, type Stub } from './layout';
-import { BRICKS, CREAM, IRON, OUTSKIRT, PLATINUM, SKYLINE, STONE } from './palette';
+import { BRICKS, CREAM, IRON, OUTSKIRT, QUIFF, SKYLINE, STONE } from './palette';
 import { F_PY, F_SIDES, Geo, ball, cyl, frame, rgb } from './geom';
 import { putHair } from './hair';
 import type { Ctx } from './ctx';
@@ -20,7 +20,7 @@ function gateUnit(hair: THREE.BufferGeometry): () => THREE.BufferGeometry {
     for (const s of [-1, 1]) {
       g.box(s * gx - 0.7, 0, -0.05, s * gx + 0.7, 4.8, 0.5, PY);
       g.box(s * gx - 0.85, 4.8, -0.1, s * gx + 0.85, 5.05, 0.55, cream, { faces: F_SIDES | F_PY });
-      ball(g, s * gx, 5.38, 0.22, 0.3, rgb(PLATINUM), 7);
+      ball(g, s * gx, 5.38, 0.22, 0.3, rgb(QUIFF), 7);
     }
     const ix = gx - 0.7;
     for (let i = 0; i <= 8; i++) {

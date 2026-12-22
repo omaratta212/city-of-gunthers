@@ -37,7 +37,7 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = ''
   return el;
 }
 
-/** "CITY OF GUNTHERS", letter by letter, so the stylesheet can lean them. */
+/** "OTTOVILLE", letter by letter, so the stylesheet can lean them. */
 function lettered(text: string): string {
   const word = (w: string): string => `<span>${[...w].map((ch) => `<span>${ch}</span>`).join('')}</span>`;
   return text
@@ -78,7 +78,7 @@ export class Hud {
   private bubbleLast: string | null = null;
   private bubbleSeen = false;
   private bubbleHalf = 80;
-  /** the note's height plus its tail, so a tall Gunther never pushes it off the top of the screen */
+  /** the note's height plus its tail, so a tall Otto never pushes it off the top of the screen */
   private bubbleTall = 90;
   private bubbleMeasure = false;
   private bubbleAt = { x: NaN, y: NaN };
@@ -93,7 +93,7 @@ export class Hud {
     // things to do
     const quests = node('div', 'cog-board cog-quests', '<h2>Things to do</h2>');
     this.boards = {
-      odd: node('p', 'cog-quest', '<i class="cog-box"></i><span class="cog-text">Find the Gunther who stopped bleaching.</span>'),
+      odd: node('p', 'cog-quest', '<i class="cog-box"></i><span class="cog-text">Find the Otto who changed his hair.</span>'),
       mugs: node('p', 'cog-quest', '<i class="cog-box"></i><span class="cog-text">Coffee run</span>'),
     };
     this.tally = node('span', 'cog-tally');
@@ -138,11 +138,11 @@ export class Hud {
     this.title = node('div', 'cog-title', '<div class="cog-board cog-sheet"></div>');
     const sheet = this.title.firstElementChild!;
     sheet.innerHTML =
-      `<h1>${lettered('CITY OF GUNTHERS')}</h1>` +
-      '<p class="cog-quote">&ldquo;It&rsquo;s like a city of Gunthers.&rdquo;<cite>&mdash; Phoebe, on where Rachel moved</cite></p>' +
+      `<h1>${lettered('OTTOVILLE')}</h1>` +
+      '<p class="cog-quote">&ldquo;Everyone here is Otto. It saves time.&rdquo;<cite>&mdash; Otto, on the local population</cite></p>' +
       `<ul class="cog-menu">${MENU.map(([what, keys]) => `<li><span>${what}</span><i class="cog-dots"></i><span class="cog-keys-row">${keys}</span></li>`).join('')}</ul>` +
       '<p class="cog-begin">Click to begin</p>' +
-      '<p class="cog-fine">A fond parody. One ordinary person, everyone else Gunther.</p>';
+      '<p class="cog-fine">One ordinary person. Everyone else is Otto.</p>';
 
     this.root.append(quests, clock, corner, this.prompt, this.bubble, this.toastBox, this.burst, node('p', 'cog-keys', 'M sound &nbsp;·&nbsp; H hide'), this.title);
     this.show(this.prompt, false);
@@ -214,7 +214,7 @@ export class Hud {
     this.show(this.prompt, true);
   }
 
-  /** What the Gunther is saying, or `null` to take the note down. */
+  /** What the Otto is saying, or `null` to take the note down. */
   setBubble(text: string | null, odd = false): void {
     if (text === this.bubbleLast && odd === (this.bubble.dataset.odd === '1')) return;
     this.bubbleLast = text;

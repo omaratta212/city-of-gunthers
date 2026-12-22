@@ -34,7 +34,7 @@ const EDGE: Readonly<Record<string, 'interact' | 'mute' | 'hud'>> = {
 };
 /** the largest look step taken at face value; beyond it the browser glitched */
 const LOOK_CAP = 250;
-/** `?debug` warps: [ and ] step through the coffees, C is the couch, O the one Gunther. Never movement. */
+/** `?debug` warps: [ and ] step through the coffees, C is the chair, O the one Otto. Never movement. */
 const WARP = new Set(['BracketLeft', 'BracketRight', 'KeyC', 'KeyO']);
 
 export class Input {

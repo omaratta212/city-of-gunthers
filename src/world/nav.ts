@@ -191,19 +191,19 @@ function sidewalkGraph(city: City, G: Graph, zebra: Set<string>): number {
     }
   };
   // in front of the coffee table, and where the player starts
-  link(G.node(city.couch.x, city.couch.z - 1.4), 4.2);
+  link(G.node(city.chair.x, city.chair.z - 1.4), 4.2);
   const spawn = G.node(city.spawn.x, city.spawn.z);
   link(spawn, 4.5);
   for (const t of city.taxis) link(G.node(t.x - Math.sign(t.x) * 0.9, t.z), 4.5);
   return spawn;
 }
 
-/** Walkable-but-not-a-path things on the plaza: lawns, the bed, the roped-off couch. */
+/** Walkable-but-not-a-path things on the plaza: lawns, the bed, the roped-off chair. */
 function softObstacles(city: City): Rect[] {
   return [
     ...city.lawns,
     { x0: -27.9, z0: 15.9, x1: -23.1, z1: 20.2 },
-    { x0: city.couch.x - 3.5, z0: city.couch.z - 0.1, x1: city.couch.x + 3.5, z1: city.couch.z + 3.5 },
+    { x0: city.chair.x - 3.5, z0: city.chair.z - 0.1, x1: city.chair.x + 3.5, z1: city.chair.z + 3.5 },
   ];
 }
 

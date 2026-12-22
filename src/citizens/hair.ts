@@ -1,12 +1,12 @@
 /**
- * THE HAIR. The whole joke is this silhouette: a platinum, swept-up, overhanging quiff
- * that must read as "that haircut" from 50 m. Authored around the head centre (0, HEAD_Y, 0).
+ * THE HAIR. The whole joke is this silhouette: a tall teal, swept-up, overhanging quiff
+ * that must read as "Otto's haircut" from 50 m. Authored around the head centre (0, HEAD_Y, 0).
  */
 import * as THREE from 'three';
 import { lerpCol, merge, piece, cone } from './shapes';
 
 export const HEAD_Y = 1.62;
-export const PLATINUM = 0xf4efc0;
+export const TEAL = 0x22b8aa;
 
 /** side profile: [forward z, up y] relative to head centre (head top ≈ 0.17) */
 const PROFILE: [number, number][] = [
@@ -31,10 +31,10 @@ function lock(width: number, scale: number, o: { x?: number; rz?: number; ry?: n
 
 /** The quiff: centre sweep, two flanking locks tilted outward, side-burns covering the ears. */
 export function buildHair(kind: 'normal' | 'odd' | 'toque', k = 1): THREE.BufferGeometry {
-  const platinum = (y: number) => lerpCol(0xd9cf8a, PLATINUM, y / 0.3).lerp(new THREE.Color(0xfffbe0), Math.max(0, (y - 0.3) / 0.4));
-  const roots = (y: number) => (y > 0.3 ? new THREE.Color(PLATINUM).lerp(new THREE.Color(0xfffbe0), 0.4) : new THREE.Color(0x3a2616).lerp(new THREE.Color(0x4a3320), y / 0.3));
+  const teal = (y: number) => lerpCol(0x138f86, TEAL, y / 0.3).lerp(new THREE.Color(0x7ef2e0), Math.max(0, (y - 0.3) / 0.4));
+  const roots = (y: number) => (y > 0.3 ? new THREE.Color(TEAL).lerp(new THREE.Color(0x7ef2e0), 0.4) : new THREE.Color(0x3a2616).lerp(new THREE.Color(0x4a3320), y / 0.3));
   const toque = (y: number) => lerpCol(0xcfd2d6, 0xffffff, y / 0.5);
-  const paint = kind === 'odd' ? roots : kind === 'toque' ? toque : platinum;
+  const paint = kind === 'odd' ? roots : kind === 'toque' ? toque : teal;
   const parts = [
     lock(0.3 * k, k, { paint }),
     lock(0.17 * k, 0.88 * k, { paint, x: 0.13 * k, rz: -0.28 }),

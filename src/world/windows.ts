@@ -69,7 +69,7 @@ export class Windows {
         .replace('#include <color_fragment>', COLOR)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + GLOW);
     };
-    material.customProgramCacheKey = () => 'gunther-window';
+    material.customProgramCacheKey = () => 'otto-window';
   }
 
   /** A sash window of `w × h`, centred at local (x, y) on the wall (z = 0). */

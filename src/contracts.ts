@@ -1,8 +1,8 @@
 /**
- * THE CONTRACT between the three modules of City of Gunthers.
+ * THE CONTRACT between the three modules of Ottoville.
  *
  *   src/world/     -> createWorld(seed): World          (the city)
- *   src/gunthers/  -> createCrowd(world, seed): Crowd   (every citizen is Gunther)
+ *   src/citizens/  -> createCrowd(world, seed): Crowd   (every citizen is Otto)
  *   src/game/      -> createGame(ctx): Game             (player, camera, HUD, quest)
  *
  * Three cards build these in parallel, each against the STUBS of the other two.
@@ -11,7 +11,7 @@
  * the integration card owns contract changes.
  *
  * Conventions: 1 unit = 1 metre. Y is up. Ground is the plane y = 0.
- * An adult Gunther is ~1.8 tall. The city is centred on the origin.
+ * An adult Otto is ~1.8 tall. The city is centred on the origin.
  * Everything procedural — no external model/texture/audio/font files.
  */
 import type * as THREE from 'three';
@@ -33,10 +33,10 @@ export interface PathNode {
 
 export type PoiKind =
   | 'cafe' // a coffee house front door
-  | 'couch' // THE orange couch
+  | 'seat' // THE reserved armchair
   | 'fountain'
-  | 'statue' // the giant Gunther
-  | 'billboard' // the RACHEL billboard
+  | 'statue' // the giant Otto
+  | 'billboard' // the DECAF? billboard
   | 'taxi-stand'
   | 'other';
 
@@ -44,7 +44,7 @@ export type PoiKind =
 export interface Poi {
   id: string;
   kind: PoiKind;
-  /** Display name, e.g. "Centraal Perk". */
+  /** Display name, e.g. "Also Otto’s". */
   name: string;
   position: THREE.Vector3;
   /** Interaction radius in metres. */
@@ -79,14 +79,14 @@ export interface World {
 }
 
 /** Live view of one citizen. `position` is mutated in place every frame. */
-export interface GuntherInfo {
+export interface CitizenInfo {
   id: number;
   /** Machine id of the archetype, e.g. "barista", "cop", "taxi-driver". */
   variant: string;
-  /** Human label shown in the HUD, e.g. "Officer Gunther". */
+  /** Human label shown in the HUD, e.g. "Officer Otto". */
   title: string;
   position: THREE.Vector3;
-  /** Exactly ONE citizen in the city has this true: the bleach grew out. */
+  /** Exactly ONE citizen in the city has this true: the dye grew out. */
   isOddOne: boolean;
   /** True for citizens the player cannot walk up to (e.g. inside a taxi). */
   inVehicle: boolean;
@@ -97,18 +97,18 @@ export interface GuntherInfo {
 export interface Crowd {
   /** Add this to the scene. */
   group: THREE.Group;
-  gunthers: readonly GuntherInfo[];
-  /** Closest on-foot Gunther within maxDist of pos, or null. */
-  nearest(pos: THREE.Vector3, maxDist: number): GuntherInfo | null;
+  citizens: readonly CitizenInfo[];
+  /** Closest on-foot Otto within maxDist of pos, or null. */
+  nearest(pos: THREE.Vector3, maxDist: number): CitizenInfo | null;
   /**
-   * Player started (id) or ended (null) a conversation: that Gunther stops
+   * Player started (id) or ended (null) a conversation: that Otto stops
    * walking and turns to face `facing`. Only one at a time.
    */
   setTalking(id: number | null, facing?: THREE.Vector3): void;
-  /** A line for this Gunther to say. Deadpan. Varies per call. */
+  /** A line for this Otto to say. Deadpan. Varies per call. */
   lineFor(id: number): string;
   /**
-   * The couch stare: while a focus point is set, every on-foot Gunther
+   * The chair stare: while a focus point is set, every on-foot Otto
    * within ~40 m of it stops and turns to face it. Clear with null.
    */
   stare(focus: THREE.Vector3 | null): void;

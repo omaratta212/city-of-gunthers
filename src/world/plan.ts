@@ -81,7 +81,7 @@ export interface City {
   bill: { x: number; z: number; base: number };
   /** Landmarks — geometry, POIs, the sky's shadow target and the spawn all read these. */
   fountain: { x: number; z: number; r: number };
-  couch: { x: number; z: number };
+  chair: { x: number; z: number };
   statue: { x: number; z: number };
   spawn: { x: number; z: number };
   lawns: Rect[];
@@ -248,7 +248,7 @@ function planTower(c: City, rng: Rng, cx: number, cz: number, top: number, hair:
   for (let d = 0; d < 4; d++) addFace(c, shaft, r2, d, 0, rng, used);
 }
 
-/** The building that makes one stub a dead end: Rachel Pl. */
+/** The building that makes one stub a dead end: Dead End Pl. */
 function planPlug(c: City, rng: Rng): void {
   const s = c.layout.deadEnd;
   const inner = HALF - PLUG_DEPTH;
@@ -271,9 +271,9 @@ export function planCity(rng: Rng): City {
     cafes: [],
     bill: { x: 21, z: -54, base: 0 },
     // The statue stands at the south end of the avenue and looks north, across
-    // the fountain and the couch, straight at the RACHEL billboard.
+    // the fountain and the chair, straight at the DECAF? billboard.
     fountain: { x: 0, z: 0, r: 4.5 },
-    couch: { x: -10, z: 4 },
+    chair: { x: -10, z: 4 },
     statue: { x: 0, z: 21 },
     spawn: { x: -13, z: 26 },
     lawns: [

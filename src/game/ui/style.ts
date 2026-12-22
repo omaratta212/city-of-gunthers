@@ -128,7 +128,7 @@ export const CSS = `
 }
 .cog-prompt kbd { margin-right: 8px; }
 
-/* ---------- what a Gunther says: a paper note, taped up ---------- */
+/* ---------- what a Otto says: a paper note, taped up ---------- */
 .cog-bubble {
   position: absolute; left: 0; top: 0; width: max-content; max-width: min(78vw, 340px);
   transform-origin: 50% 100%; will-change: transform;

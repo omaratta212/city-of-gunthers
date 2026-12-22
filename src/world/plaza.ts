@@ -1,12 +1,12 @@
 /**
  * The plaza: the four blocks around the origin, paved as one square with the
  * old street lines inlaid in dark stone. The fountain in the middle, the
- * orange couch beside it on a rug, lawns, and — at the south end of the
+ * orange chair beside it on a rug, lawns, and — at the south end of the
  * avenue — the statue (statue.ts).
  */
 import * as THREE from 'three';
 import { PLAZA_CURB, ROAD_Y, R, WALK_Y } from './layout';
-import { BRASS, COUCH, COUCH_DARK, CURB, LAWN, PLAZA, PLAZA_DARK, PLAZA_FRAME, ROPE, RUG, RUG_EDGE, STONE, WALNUT } from './palette';
+import { BRASS, CHAIR, CHAIR_DARK, CURB, LAWN, PLAZA, PLAZA_DARK, PLAZA_FRAME, ROPE, RUG, RUG_EDGE, STONE, WALNUT } from './palette';
 import { F_PY, F_SIDES, ball, cyl, frame, limb, mul, pose, rgb, sub, type Geo } from './geom';
 import { inFrame, type Ctx } from './ctx';
 import { buildStatue } from './statue';
@@ -55,20 +55,20 @@ function fountain(c: Ctx): void {
   c.pois.push({ id: 'fountain', kind: 'fountain', name: 'The Fountain', position: new THREE.Vector3(x, y, z - 7.4), radius: 6 });
 }
 
-/** THE couch. Face +z in local space (it looks north, at the billboard). */
-function couch(c: Ctx): void {
+/** THE chair. Face +z in local space (it looks north, at the billboard). */
+function chair(c: Ctx): void {
   const kit = c.g.kit;
-  const { x, z } = c.city.couch;
-  const O = rgb(COUCH);
+  const { x, z } = c.city.chair;
+  const O = rgb(CHAIR);
   const O2 = mul(O, 1.07);
-  const OD = rgb(COUCH_DARK);
+  const OD = rgb(CHAIR_DARK);
   inFrame(c, frame(x, WALK_Y, z, Math.PI), () => {
     // rug: a field with a border, five boxes so nothing overlaps
     const rug = rgb(RUG);
     const edge = rgb(RUG_EDGE);
     kit.box(-3, 0, -3.4, 3, 0.04, 2.2, edge);
     kit.box(-2.7, 0, -3.1, 2.7, 0.045, 1.9, rug);
-    // couch
+    // chair
     kit.box(-2.45, 0.04, 0.95, 2.45, 0.44, 2.3, OD);
     kit.box(-2.45, 0.44, 1.95, 2.45, 1.46, 2.32, O);
     for (const s of [-1, 1]) kit.box(s * 2.45 - 0.5, 0.44, 0.95, s * 2.45, 1.12, 2.32, OD);
@@ -108,11 +108,11 @@ function couch(c: Ctx): void {
     }
     c.steam.push({ x: x + 0.7, y: WALK_Y + 0.58, z: z + 0.2, size: 0.42, rise: 1.1, n: 4, sway: 0.08 });
   });
-  // solid: nobody walks through THE couch (local z 0.95..2.32 under a π
+  // solid: nobody walks through THE chair (local z 0.95..2.32 under a π
   // frame → world z-2.32..z-0.95), and the marker sits on the cushions so
   // the game's findSeat can find the front face it was approached from
   c.solid.push({ minX: x - 2.45, maxX: x + 2.45, minZ: z - 2.32, maxZ: z - 0.95 });
-  c.pois.push({ id: 'couch', kind: 'couch', name: 'The Couch', position: new THREE.Vector3(x, WALK_Y, z - 1.5), radius: 2.6 });
+  c.pois.push({ id: 'seat', kind: 'seat', name: 'The Chair', position: new THREE.Vector3(x, WALK_Y, z - 1.5), radius: 2.6 });
 }
 
 function lawns(c: Ctx): void {
@@ -128,7 +128,7 @@ function lawns(c: Ctx): void {
   const z1 = z0 + 6 * cell;
   kit.box(x0 - 0.25, WALK_Y, z0 - 0.25, x1 + 0.25, WALK_Y + 0.4, z1 + 0.25, rgb(STONE), { faces: F_SIDES | F_PY });
   kit.box(x0, WALK_Y + 0.3, z0, x1, WALK_Y + 0.46, z1, soil);
-  const orange = rgb(COUCH);
+  const orange = rgb(CHAIR);
   const gold = rgb(0xe8b93c);
   HEART.forEach((row, j) => {
     [...row].forEach((ch, i) => {
@@ -161,7 +161,7 @@ export function buildPlaza(c: Ctx): void {
   const f = c.city.fountain;
   c.solid.push({ minX: f.x - f.r, maxX: f.x + f.r, minZ: f.z - f.r, maxZ: f.z + f.r });
   fountain(c);
-  couch(c);
+  chair(c);
   lawns(c);
   buildStatue(c);
 }

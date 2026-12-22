@@ -27,7 +27,7 @@ const HALF_PI = Math.PI / 2;
 export const SHOE_CLEARANCE = 0.012;
 /** standing hip height over the floor, measured on the leg */
 export const STAND = LEG.thigh + LEG.shin + LEG.sole + SHOE_CLEARANCE;
-/** how high the hip joints sit on the couch: a 0.45 m seat, and the pelvis hangs below them */
+/** how high the hip joints sit on the chair: a 0.45 m seat, and the pelvis hangs below them */
 export const SEAT_HIPS = 0.54;
 
 const SIZE = BONE_COUNT * 3 + 2;
@@ -201,7 +201,7 @@ export function locomotion(p: Float32Array, phase: number, move: number, jog: nu
   rot(p, BONE.foreR, -bend - 0.3 * arm * Math.max(0, s));
 }
 
-/** On the couch: thighs level, shins down, shoes flat, hands falling toward the knees. */
+/** On the chair: thighs level, shins down, shoes flat, hands falling toward the knees. */
 export function seated(p: Float32Array, t: number): void {
   p.fill(0);
   rot(p, BONE.thighL, -1.33, 0, 0.14);

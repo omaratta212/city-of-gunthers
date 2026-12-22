@@ -1,5 +1,5 @@
 /**
- * Body-part and accessory geometry for one Gunther (rest pose, +z forward, feet on y=0).
+ * Body-part and accessory geometry for one Otto (rest pose, +z forward, feet on y=0).
  * Vertex-colour convention: WHITE = "takes the per-instance tint", anything else is baked.
  * Arms/legs are authored hanging from their pivot at the origin; everything else in absolute coordinates.
  */
@@ -87,6 +87,29 @@ export const ACCESSORIES: Record<string, AccDef> = {
   apron: {
     slot: 'torso', tint: 'accent',
     build: () => merge([box(0.42, 0.44, 0.03, o(0, 1.02, 0.13)), box(0.06, 0.2, 0.02, o(0, 1.35, 0.125)), box(0.45, 0.04, 0.27, o(0, 1.2, 0, { color: 0xffffff }))]),
+  },
+  /** The Otto uniform: a mustard apron, whoever he is today. */
+  ottoapron: {
+    slot: 'torso', tint: 'fixed',
+    build: () => merge([
+      box(0.43, 0.46, 0.03, o(0, 1.0, 0.135, { color: 0xd9a21b })),
+      box(0.3, 0.14, 0.032, o(0, 1.3, 0.134, { color: 0xd9a21b })),
+      box(0.045, 0.2, 0.026, o(-0.09, 1.4, 0.128, { color: 0xb9850f })),
+      box(0.045, 0.2, 0.026, o(0.09, 1.4, 0.128, { color: 0xb9850f })),
+      box(0.45, 0.035, 0.27, o(0, 1.18, 0, { color: 0xb9850f })),
+      box(0.2, 0.1, 0.034, o(0, 0.95, 0.15, { color: 0xc4920f })),
+    ]),
+  },
+  /** Round glasses: two thin rings and a bridge. */
+  roundglasses: {
+    slot: 'head', tint: 'fixed',
+    build: () => {
+      const f: THREE.BufferGeometry[] = [];
+      for (const s of [-1, 1]) f.push(piece(new THREE.TorusGeometry(0.052, 0.008, 5, 14), { x: s * 0.078, y: Y + 0.035, z: 0.163, color: 0x1f1b16 }));
+      f.push(box(0.05, 0.01, 0.014, o(0, Y + 0.05, 0.163, { color: 0x1f1b16 })));
+      f.push(box(0.012, 0.012, 0.3, o(0.135, Y + 0.05, 0.02, { color: 0x1f1b16 })), box(0.012, 0.012, 0.3, o(-0.135, Y + 0.05, 0.02, { color: 0x1f1b16 })));
+      return merge(f);
+    },
   },
   badge: { slot: 'torso', tint: 'fixed', build: () => merge([box(0.075, 0.085, 0.02, o(-0.13, 1.28, 0.13, { color: 0xffd43b, rz: 0.1 })), box(0.03, 0.03, 0.022, o(-0.13, 1.28, 0.132, { color: 0xfff3a0 }))]) },
   satchel: {

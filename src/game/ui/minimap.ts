@@ -1,7 +1,7 @@
 /**
  * A paper map of the city, top right. The buildings are drawn once; after that
  * only the little arrow moves. It shows the player and nothing else — a dot for
- * every Gunther would give away which one is worth talking to.
+ * every Otto would give away which one is worth talking to.
  */
 import type { AABB2 } from '../../contracts';
 

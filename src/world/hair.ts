@@ -1,12 +1,12 @@
 /**
- * The platinum swoosh. Authored on a unit head (radius 1) looking down +z:
+ * The teal quiff. Authored on a unit head (radius 1) looking down +z:
  * it starts at the forehead, swells over the top with a quiff, and tapers to
  * a ducktail at the nape. Reused at every scale — the statue (×3.3), water
  * towers (×1.9), the hairdo tower (×6), street-sign toppers (×0.1).
  */
 import * as THREE from 'three';
 import { cyl, frame, rgb, sub, type Geo } from './geom';
-import { LIMESTONE, PLATINUM } from './palette';
+import { LIMESTONE, QUIFF } from './palette';
 
 export function hairGeometry(stations = 12, radial = 8): THREE.BufferGeometry {
   const pts: THREE.Vector3[] = [];
@@ -67,6 +67,6 @@ export function hairGeometry(stations = 12, radial = 8): THREE.BufferGeometry {
  */
 export function putHair(g: Geo, hair: THREE.BufferGeometry, x: number, y: number, z: number, s: number, drum = true): void {
   if (drum) cyl(g, x, y - 0.02 * s, z, s * 0.96, s * 0.93, s * 0.42, rgb(LIMESTONE), 14);
-  const platinum = rgb(PLATINUM);
-  sub(g, frame(x, y, z, 0, s), () => g.addGeometry(hair, platinum));
+  const quiff = rgb(QUIFF);
+  sub(g, frame(x, y, z, 0, s), () => g.addGeometry(hair, quiff));
 }

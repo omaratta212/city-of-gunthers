@@ -1,5 +1,5 @@
 /**
- * City of Gunthers — the player and the play.
+ * Ottoville — the player and the play.
  *
  * main.ts builds the city and the crowd and hands them to `createGame`. This
  * module adds the one ordinary person in it, the camera over their shoulder,
@@ -7,7 +7,7 @@
  * do. Everything it knows about the city comes through the contract.
  */
 import * as THREE from 'three';
-import type { Game, GameContext, GuntherInfo, Poi } from '../contracts';
+import type { Game, GameContext, CitizenInfo, Poi } from '../contracts';
 import { createRng } from '../lib/rng';
 import { CityAudio } from './audio';
 import { CameraRig } from './camera';
@@ -19,14 +19,14 @@ import { Perf } from './perf';
 import { Player } from './player';
 import { SEAT_HIPS } from './player/animation';
 import { placementInput, placeMugs } from './placement';
-import { couchAtHand, findSeat, placeAt, type Seat } from './quests';
+import { seatAtHand, findSeat, placeAt, type Seat } from './quests';
 import { Hud } from './ui/hud';
 
 /** Three streams off the one seed, so a blink can never move a coffee. */
 const STREAM = { place: 0x9e3779b9, body: 0x85ebca6b, sound: 0xc2b2ae35 } as const;
 /** The first place-name waits for the title card to be well gone. */
 const FIRST_TOAST = 1.5;
-/** After standing up the couch keeps quiet this long, so one press of E is not read as two. */
+/** After standing up the chair keeps quiet this long, so one press of E is not read as two. */
 const SETTLE = 0.6;
 
 export function createGame(ctx: GameContext): Game {
@@ -34,7 +34,7 @@ export function createGame(ctx: GameContext): Game {
   const flags = new URLSearchParams(location.search);
   /** `?top` — the stub game's plan view, kept so a build can be photographed without the player camera */
   const plan = flags.has('top');
-  /** `?debug` — keys that put the player beside a coffee, the couch, or the one Gunther nobody can find */
+  /** `?debug` — keys that put the player beside a coffee, the chair, or the one Otto nobody can find */
   const debug = flags.has('debug');
   const grid = new ColliderGrid(world.colliders);
   const player = new Player(scene, grid, world.halfSize, world.groundAt, world.spawn, 0, createRng(ctx.seed ^ STREAM.body));
@@ -55,16 +55,16 @@ export function createGame(ctx: GameContext): Game {
   const hud = new Hud(ui, world.colliders, world.halfSize, mugs.total);
   const perf =
     flags.has('perf') || debug
-      ? new Perf(renderer, ui, [player.group, mugs.group], debug ? 'debug: [ ] coffees · C couch · O the odd one' : '')
+      ? new Perf(renderer, ui, [player.group, mugs.group], debug ? 'debug: [ ] coffees · C chair · O the odd one' : '')
       : null;
   scene.add(mugs.group);
 
   // --- the day so far ---
   let begun = false;
-  /** the Gunther with the note over their head */
-  let speaker: GuntherInfo | null = null;
-  /** the couch the player is on */
-  let couch: Poi | null = null;
+  /** the Otto with the note over their head */
+  let speaker: CitizenInfo | null = null;
+  /** the chair the player is on */
+  let chair: Poi | null = null;
   let foundOdd = false;
   let cardFull = false;
   /** the last place whose name went up, so it does not go up twice on one visit */
@@ -107,7 +107,7 @@ export function createGame(ctx: GameContext): Game {
     hud.setBubble(null);
   }
 
-  function startTalk(g: GuntherInfo): void {
+  function startTalk(g: CitizenInfo): void {
     speaker = g;
     crowd.setTalking(g.id, player.position);
     player.lookTarget = g.position;
@@ -116,7 +116,7 @@ export function createGame(ctx: GameContext): Game {
     if (g.isOddOne && !foundOdd) {
       foundOdd = true;
       hud.setQuest('odd', true);
-      hud.banner('You found him', 'The Gunther who stopped bleaching. Do not tell the others.');
+      hud.banner('You found him', 'The Otto who changed his hair. Do not tell the others.');
       audio.fanfare();
       allDone();
     }
@@ -128,8 +128,8 @@ export function createGame(ctx: GameContext): Game {
     player.sitDown(seat.x, seat.z, seat.yaw, seat.y - SEAT_HIPS); // hips land on the cushions
     rig.sit(seat.x, seat.y, seat.z, seat.yaw);
     document.body.dataset.sitting = '1';
-    crowd.stare(player.position); // every on-foot Gunther within 40 m stops and faces you
-    couch = poi;
+    crowd.stare(player.position); // every on-foot Otto within 40 m stops and faces you
+    chair = poi;
     audio.sit();
   }
 
@@ -138,7 +138,7 @@ export function createGame(ctx: GameContext): Game {
     rig.stand();
     delete document.body.dataset.sitting;
     crowd.stare(null);
-    couch = null;
+    chair = null;
     stoodAt = play;
     audio.stand();
   }
@@ -170,7 +170,7 @@ export function createGame(ctx: GameContext): Game {
    * warps stay outside the pickup radius — collecting still needs the walk.
    */
   function warp(key: string | null): void {
-    if (!key || !begun || couch) return;
+    if (!key || !begun || chair) return;
     if (speaker) endTalk();
     const stand = (x: number, z: number): boolean => {
       // a step from the thing, in whichever direction has pavement
@@ -184,10 +184,10 @@ export function createGame(ctx: GameContext): Game {
       return false;
     };
     if (key === 'KeyC') {
-      const sofa = world.pois.find((poi) => poi.kind === 'couch');
+      const sofa = world.pois.find((poi) => poi.kind === 'seat');
       if (sofa && stand(sofa.position.x, sofa.position.z)) hud.toast(`debug &rarr; ${sofa.name}`);
     } else if (key === 'KeyO') {
-      const odd = crowd.gunthers.find((g) => g.isOddOne);
+      const odd = crowd.citizens.find((g) => g.isOddOne);
       if (odd && stand(odd.position.x, odd.position.z)) hud.toast('debug &rarr; the odd one. Do not tell the others.');
     } else {
       // [ and ] step through the coffees in spawn order
@@ -240,9 +240,9 @@ export function createGame(ctx: GameContext): Game {
       hud.setHidden(hidden);
     }
 
-    // --- on the couch: E, or any step, gets the player off it ---
+    // --- on the chair: E, or any step, gets the player off it ---
     let ask: string | null = null;
-    if (couch) {
+    if (chair) {
       if (f.interact || f.x !== 0 || f.z !== 0) standUp();
       else ask = 'stand up';
     }
@@ -267,7 +267,7 @@ export function createGame(ctx: GameContext): Game {
     }
 
     // --- people ---
-    if (!couch) {
+    if (!chair) {
       if (speaker) {
         const dx = p.x - speaker.position.x;
         const dz = p.z - speaker.position.z;
@@ -277,10 +277,10 @@ export function createGame(ctx: GameContext): Game {
           audio.pop(true);
         }
       } else {
-        const sofa = play - stoodAt > SETTLE ? couchAtHand(world.pois, p.x, p.z) : null;
+        const sofa = play - stoodAt > SETTLE ? seatAtHand(world.pois, p.x, p.z) : null;
         const near = sofa ? null : crowd.nearest(player.position, TUNE.talk.reach);
         if (sofa) {
-          ask = 'sit on the couch';
+          ask = 'sit on the chair';
           if (f.interact) sitDown(sofa);
         } else if (near) {
           ask = `talk to ${near.title}`;

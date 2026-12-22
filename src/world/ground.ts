@@ -25,7 +25,7 @@ export function buildGround(c: Ctx): void {
     p.box(Math.max(-HALF, x0), ROAD_Y, Math.max(-HALF, z0), Math.min(HALF, x1), WALK_Y, Math.min(HALF, z1), pave, { uv: 3, side: curb });
   };
   for (const b of L.blocks) slab(b.cx - HB - WALK, b.cz - HB - WALK, b.cx + HB + WALK, b.cz + HB + WALK);
-  // Across each stub mouth the outer walk continues — except at Rachel Pl,
+  // Across each stub mouth the outer walk continues — except at Dead End Pl,
   // where the building that closes the street takes the whole width.
   const dead = L.deadEnd;
   for (const s of L.stubs) {

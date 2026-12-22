@@ -1,5 +1,5 @@
 /**
- * City of Gunthers — bootstrap. Owned by the integration card; module cards
+ * Ottoville — bootstrap. Owned by the integration card; module cards
  * do not edit this. `?seed=123` picks the city.
  *
  * One renderer, one scene, one clock. The world owns the lights, fog and
@@ -8,7 +8,7 @@
  */
 import * as THREE from 'three';
 import { createWorld } from './world';
-import { createCrowd } from './gunthers';
+import { createCrowd } from './citizens';
 import { createGame } from './game';
 
 const app = document.getElementById('app')!;

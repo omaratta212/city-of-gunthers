@@ -1,4 +1,4 @@
-/** Standalone Gunther (for a title screen etc.): a small posable Group with real pivots. */
+/** Standalone Otto (for a title screen etc.): a small posable Group with real pivots. */
 import * as THREE from 'three';
 import { createRng } from '../lib/rng';
 import { ARCHETYPES, byId } from './archetypes';
@@ -8,21 +8,21 @@ import {
 } from './parts';
 import { makeLook } from './rig';
 
-export interface GuntherOptions {
-  /** archetype id, e.g. 'cop' (default 'gunther') */
+export interface OttoOptions {
+  /** archetype id, e.g. 'cop' (default 'otto') */
   variant?: string;
   seed?: number;
-  /** brown roots, platinum tips */
+  /** brown roots, teal tips */
   odd?: boolean;
 }
 
-export function createGunther(options: GuntherOptions = {}): THREE.Group {
+export function createOtto(options: OttoOptions = {}): THREE.Group {
   const rng = createRng(options.seed ?? 1);
   const atlas = makeAtlas(createRng((options.seed ?? 1) ^ 0xa71a5));
-  const arch = byId(options.variant ?? 'gunther') ?? ARCHETYPES[0];
+  const arch = byId(options.variant ?? 'otto') ?? ARCHETYPES[0];
   const look = makeLook(rng, arch, atlas, !!options.odd);
   const root = new THREE.Group();
-  root.name = `gunther:${arch.id}`;
+  root.name = `otto:${arch.id}`;
   root.scale.setScalar(look.scale);
 
   const mk = (geo: THREE.BufferGeometry, color: THREE.Color | number, map?: THREE.Texture, double = false) => {

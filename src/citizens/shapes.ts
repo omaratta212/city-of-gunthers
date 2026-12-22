@@ -47,7 +47,7 @@ export function piece(geo: THREE.BufferGeometry, o: PieceOpts = {}): THREE.Buffe
 
 export function merge(pieces: THREE.BufferGeometry[]): THREE.BufferGeometry {
   const g = mergeGeometries(pieces, false);
-  if (!g) throw new Error('gunthers: mergeGeometries failed');
+  if (!g) throw new Error('citizens: mergeGeometries failed');
   pieces.forEach((p) => p.dispose());
   return g;
 }

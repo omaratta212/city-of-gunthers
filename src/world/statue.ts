@@ -1,6 +1,6 @@
 /**
- * The giant Gunther: verdigris, 37 m of him on an 8 m limestone pedestal,
- * raising the coffee pot the way other cities raise torches. The other hand
+ * The giant Otto: verdigris, 37 m of him on an 8 m limestone pedestal,
+ * raising the pour-over kettle the way other cities raise torches. The other hand
  * carries a tray with one cup on it. Built from primitives; the hair is the
  * real hair (hair.ts), scaled ×3.3. He faces north, at the billboard.
  */
@@ -40,9 +40,9 @@ export function buildStatue(c: Ctx): void {
       g.box(s * 1.7 - 1.25, 0, -1.3, s * 1.7 + 1.25, 1.05, 2.5, dark, { faces: F_SIDES | F_PY });
     }
     g.box(-3.5, 13.2, -1.9, 3.5, 17.4, 1.9, VD);
-    // apron
-    g.box(-3.2, 9.8, 1.95, 3.2, 17.3, 2.22, VL);
-    g.box(-1.1, 11.4, 2.22, 1.1, 12.9, 2.28, VD);
+    // mustard apron
+    g.box(-3.2, 9.8, 1.95, 3.2, 17.3, 2.22, rgb(0xd9a21b));
+    g.box(-1.1, 11.4, 2.22, 1.1, 12.9, 2.28, rgb(0xb9850f));
     // torso: a shirt, with the pattern
     sub(g, frame(0, 22.5, 0, 0, 1, 1, 0.62), () => g.addGeometry(new THREE.CylinderGeometry(4.9, 3.7, 11, 14), V));
     const UP = new THREE.Vector3(0, 1, 0);
@@ -74,8 +74,11 @@ export function buildStatue(c: Ctx): void {
     g.box(-0.95, 30.75, 3.2, 0.95, 31, 3.42, dark);
     g.box(-0.42, 31.1, 3.2, 0.42, 32.2, 3.9, V);
     for (const s of [-1, 1]) g.box(s * 3.3 - 0.2, 31.6, -0.3, s * 3.3 + 0.2, 32.6, 0.6, V);
+    // round glasses
+    for (const s of [-1, 1]) sub(g, pose(s * 1.25, 32.7, 3.3, 0), () => g.addGeometry(new THREE.TorusGeometry(0.9, 0.12, 5, 14), dark));
+    g.box(-0.4, 32.9, 3.2, 0.4, 33.05, 3.45, dark);
     // the hair
-    sub(g, frame(0, 32, 0.2, 0, 3.3), () => g.addGeometry(c.hair, rgb(0xf7ecc4)));
+    sub(g, frame(0, 32, 0.2, 0, 3.3), () => g.addGeometry(c.hair, rgb(0x22b8aa)));
 
     // the pot: lathed body, spout, handle, lid
     const profile = [
@@ -96,7 +99,7 @@ export function buildStatue(c: Ctx): void {
     cup.push(-1.2, PED_H + 24.5, -7.6);
   });
   c.steam.push({ x: sx + cup[0], y: cup[1], z: sz + cup[2], size: 2.2, rise: 9, n: 8, sway: 1 });
-  c.pois.push({ id: 'statue', kind: 'statue', name: 'The Gunther Statue', position: new THREE.Vector3(sx, WALK_Y, sz - 9.6), radius: 10 });
+  c.pois.push({ id: 'statue', kind: 'statue', name: 'The Otto Statue', position: new THREE.Vector3(sx, WALK_Y, sz - 9.6), radius: 10 });
 }
 
 function cylLocal(g: Geo, x: number, y: number, z: number, r0: number, r1: number, h: number, col: RGB, seg = 10): void {

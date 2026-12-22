@@ -3,7 +3,7 @@
  * from exactly where you want, at exactly what hour.
  *
  *   /src/world/bench/bench.html?seed=1994&tod=0.72
- *     &cam=x,y,z&look=x,y,z   camera and target (default: behind the spawn, at the couch)
+ *     &cam=x,y,z&look=x,y,z   camera and target (default: behind the spawn, at the chair)
  *     &tod=0.72               hour (0.72 = golden hour); add &run to let time move
  *     &top                    top-down, like the stub game's ?top
  *     &nav                    the navigation overlay

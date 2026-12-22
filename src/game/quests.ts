@@ -1,12 +1,12 @@
 /**
- * The parts of the day's rules that are pure: where the couch puts you, which
+ * The parts of the day's rules that are pure: where the chair puts you, which
  * place a point stands in, what E is worth right now. Nothing here touches the
  * page or the frame — `index.ts` asks, these answer.
  */
 import type { AABB2, Poi } from '../contracts';
 import { TUNE } from './config';
 
-/** Where sitting on a couch puts the player: on the seat, facing the room. */
+/** Where sitting on a chair puts the player: on the seat, facing the room. */
 export interface Seat {
   x: number;
   /** metres above the pavement: the top of the cushion */
@@ -31,7 +31,7 @@ function holds(b: AABB2, x: number, z: number): boolean {
 }
 
 /**
- * The couch is the one collider that contains its marker (if it has one). Its
+ * The chair is the one collider that contains its marker (if it has one). Its
  * front is whichever face the player walked up to: people do not climb over
  * the back.
  */
@@ -40,12 +40,12 @@ export function findSeat(colliders: ReadonlyArray<AABB2>, poi: Poi, px: number, 
   const dz = pz - poi.position.z;
   const box = colliders.find((b) => holds(b, poi.position.x, poi.position.z));
   if (box) {
-    // the nearest point of the couch to the player is on its front face
+    // the nearest point of the chair to the player is on its front face
     const nx = Math.max(box.minX, Math.min(box.maxX, px));
     const nz = Math.max(box.minZ, Math.min(box.maxZ, pz));
     const ox = px - nx;
     const oz = pz - nz;
-    const inset = TUNE.couch.inset;
+    const inset = TUNE.chair.inset;
     if (Math.abs(ox) >= Math.abs(oz)) {
       // at a corner the longer way round wins
       const side = Math.sign(ox) || 1;
@@ -59,26 +59,26 @@ export function findSeat(colliders: ReadonlyArray<AABB2>, poi: Poi, px: number, 
       out.yaw = side > 0 ? 0 : Math.PI;
     }
   } else {
-    // no collider for the couch: the marker is the seat, and it faces whoever walked up
+    // no collider for the chair: the marker is the seat, and it faces whoever walked up
     const n = Math.hypot(dx, dz) || 1;
     out.x = poi.position.x;
     out.z = poi.position.z;
     out.yaw = Math.atan2(dx / n, dz / n);
   }
-  // the seat is at the couch's own height, not at sea level
-  out.y = poi.position.y + TUNE.couch.seatHeight;
+  // the seat is at the chair's own height, not at sea level
+  out.y = poi.position.y + TUNE.chair.seatHeight;
   return out;
 }
 
-/** The couch the player is close enough to sit on, if any: the nearest one. */
-export function couchAtHand(pois: ReadonlyArray<Poi>, x: number, z: number): Poi | null {
+/** The chair the player is close enough to sit on, if any: the nearest one. */
+export function seatAtHand(pois: ReadonlyArray<Poi>, x: number, z: number): Poi | null {
   let best: Poi | null = null;
   let bestD = Infinity;
   for (const poi of pois) {
-    if (poi.kind !== 'couch') continue;
+    if (poi.kind !== 'seat') continue;
     const d = Math.hypot(x - poi.position.x, z - poi.position.z);
     // a marker with a generous radius is still only good from arm's length
-    if (d <= Math.min(poi.radius, TUNE.couch.reach) && d < bestD) {
+    if (d <= Math.min(poi.radius, TUNE.chair.reach) && d < bestD) {
       best = poi;
       bestD = d;
     }
@@ -93,7 +93,7 @@ export function couchAtHand(pois: ReadonlyArray<Poi>, x: number, z: number): Poi
 export function placeAt(pois: ReadonlyArray<Poi>, x: number, z: number): Poi | null {
   let best: Poi | null = null;
   for (const poi of pois) {
-    if (poi.kind === 'couch' || !(poi.radius > 0)) continue;
+    if (poi.kind === 'seat' || !(poi.radius > 0)) continue;
     if (Math.hypot(x - poi.position.x, z - poi.position.z) > poi.radius) continue;
     if (!best || poi.radius < best.radius) best = poi;
   }
