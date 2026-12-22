@@ -110,7 +110,12 @@ export function buildProps(c: Ctx): void {
   const soil = rgb(0x4a3626);
   const edge = [CENTRES[0], -CENTRES[0]];
 
+  // what the player bumps into; `top` marks the low ones a jump can clear or land on
+  const post = (x: number, z: number, r: number, h?: number): void => {
+    c.props.push({ minX: x - r, maxX: x + r, minZ: z - r, maxZ: z + r, ...(h === undefined ? {} : { top: WALK_Y + h }) });
+  };
   const lampAt = (x: number, z: number): void => {
+    post(x, z, 0.22);
     lamp.at(x, WALK_Y, z);
     c.g.glow.box(x - 0.15, WALK_Y + 4.38, z - 0.15, x + 0.15, WALK_Y + 4.82, z + 0.15, LAMP);
     c.lamps.push({ x, y: WALK_Y + 4.6, z });
@@ -118,9 +123,17 @@ export function buildProps(c: Ctx): void {
   };
   const treeAt = (x: number, z: number): void => {
     kit.box(x - 0.7, WALK_Y - 0.01, z - 0.7, x + 0.7, WALK_Y + 0.004, z + 0.7, soil, { faces: F_PY });
+    post(x, z, 0.32);
     trees[Math.floor(rnd.next() * 3)].at(x, WALK_Y, z, rnd.next() * 6.28, rnd.range(0.85, 1.2));
   };
-  const benchAt = (x: number, z: number, ry: number): void => bench.at(x, WALK_Y, z, ry);
+  const benchAt = (x: number, z: number, ry: number): void => {
+    // every bench stands square to the axes: a quarter turn swaps its long side. The seat is 0.48 high.
+    const sideways = Math.abs(Math.sin(ry)) > 0.5;
+    const hx = sideways ? 0.34 : 1.0;
+    const hz = sideways ? 1.0 : 0.34;
+    c.props.push({ minX: x - hx, maxX: x + hx, minZ: z - hz, maxZ: z + hz, top: WALK_Y + 0.5 });
+    bench.at(x, WALK_Y, z, ry);
+  };
 
   // every block: a lamp mid-side ×4, two hydrants, now and then a pair of news boxes
   for (const b of L.blocks) {
@@ -132,6 +145,8 @@ export function buildProps(c: Ctx): void {
     lampAt(b.cx, b.cz - HB - wN + 0.5);
     lampAt(b.cx + HB + wE - 0.5, b.cz);
     lampAt(b.cx - HB - wW + 0.5, b.cz);
+    post(b.cx - HB - 0.45, b.cz - HB - wN + 0.5, 0.24, 0.72);
+    post(b.cx + HB + 0.45, b.cz + HB + wS - 0.5, 0.24, 0.72);
     hydrant.at(b.cx - HB - 0.45, WALK_Y, b.cz - HB - wN + 0.5, 0);
     hydrant.at(b.cx + HB + 0.45, WALK_Y, b.cz + HB + wS - 0.5, Math.PI);
     if (rnd.next() < 0.4) {
@@ -139,6 +154,7 @@ export function buildProps(c: Ctx): void {
       for (let i = 0; i < 2; i++) {
         const x = b.cx - HB + 2.4 + i * 0.6;
         const z = b.cz + HB + wS - 0.7;
+        post(x, z, 0.2);
         newsBoxes[(k + i) % 3].at(x, WALK_Y, z);
         sb.plate(x - 0.17, WALK_Y + 0.46, x + 0.17, WALK_Y + 0.98, z + 0.251, c.tiles.s.news);
       }

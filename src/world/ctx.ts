@@ -45,6 +45,8 @@ export interface Ctx {
   steam: Emitter[];
   /** Colliders as the builders discover them. */
   solid: AABB2[];
+  /** Street furniture colliders (World.props). */
+  props: AABB2[];
   pois: Poi[];
   /** Lamp heads, for halos + light pools. */
   lamps: { x: number; y: number; z: number }[];

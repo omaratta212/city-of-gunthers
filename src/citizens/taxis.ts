@@ -7,6 +7,8 @@ import { hairAt } from './parts';
 import { makeMaterial } from './rig';
 
 const YELLOW = 0xffc41a;
+/** Half the cab's body: across, along. */
+const HALF = { x: 0.95, z: 2.2 };
 export const SEAT = { x: 0.42, y: -0.3, z: -0.12 };
 
 function taxiGeo() {
@@ -40,7 +42,9 @@ interface Cab { a: number; b: number; t: number; x: number; z: number; yaw: numb
 export interface Taxis {
   mesh: THREE.InstancedMesh | null;
   count: number;
-  update(dt: number, elapsed: number): void;
+  update(dt: number, elapsed: number, player?: { x: number; z: number }): void;
+  /** Adds to `out` the shove that takes a disk at (x, z) out of any cab's body. */
+  bump(x: number, z: number, r: number, out: { x: number; z: number }): void;
   /** Driver seat in world space for cab k. */
   seat(k: number, out: { x: number; y: number; z: number; yaw: number }): void;
 }
@@ -91,7 +95,22 @@ export function createTaxis(world: World, rng: Rng): Taxis {
       const c = cabs[k]; const s = Math.sin(c.yaw), co = Math.cos(c.yaw);
       out.x = c.x + SEAT.x * co + SEAT.z * s; out.z = c.z - SEAT.x * s + SEAT.z * co; out.y = world.groundAt(c.x, c.z); out.yaw = c.yaw;
     },
-    update(dt, elapsed) {
+    bump(x, z, r, out) {
+      for (const c of cabs) {
+        const dx = x - c.x, dz = z - c.z;
+        if (dx * dx + dz * dz > 25) continue;
+        const s = Math.sin(c.yaw), co = Math.cos(c.yaw);
+        // the cab's own axes: lx across, lz along
+        const lx = dx * co - dz * s, lz = dx * s + dz * co;
+        const ox = HALF.x + r - Math.abs(lx), oz = HALF.z + r - Math.abs(lz);
+        if (ox <= 0 || oz <= 0) continue;
+        // out by the shorter way, then back into the world's axes
+        const px = ox < oz ? ox * Math.sign(lx || 1) : 0, pz = ox < oz ? 0 : oz * Math.sign(lz || 1);
+        out.x += px * co + pz * s;
+        out.z += -px * s + pz * co;
+      }
+    },
+    update(dt, elapsed, player) {
       if (!mesh) return;
       for (let i = 0; i < cabs.length; i++) {
         const c = cabs[i];
@@ -105,6 +124,12 @@ export function createTaxis(world: World, rng: Rng): Taxis {
           const dx = cabs[j].x - c.x, dz = cabs[j].z - c.z;
           const ahead = dx * fx + dz * fz;
           if (ahead > 0 && ahead < 16 && Math.abs(dx * fz - dz * fx) < 1.8) cap = Math.min(cap, Math.max(0, (ahead - 5.5) * 1.4), cabs[j].speed + 0.5);
+        }
+        // somebody on foot in the lane ahead: stop short of them, never over them
+        if (player) {
+          const dx = player.x - c.x, dz = player.z - c.z;
+          const ahead = dx * fx + dz * fz;
+          if (ahead > 0 && ahead < 12 && Math.abs(dx * fz - dz * fx) < 1.7) cap = Math.min(cap, Math.max(0, (ahead - 3.4) * 1.6));
         }
         // slow for the corner ahead
         const rem = (1 - c.t) * len;

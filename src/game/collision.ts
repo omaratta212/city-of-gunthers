@@ -29,6 +29,11 @@ export class ColliderGrid {
   private readonly cells = new Map<number, AABB2[]>();
   private readonly all: AABB2[] = [];
   readonly cell: number;
+  /**
+   * Absolute height of the feet doing the asking. A box with a `top` at or
+   * below it is under the feet, not in the way. The default sees every box as a wall.
+   */
+  feet = -Infinity;
 
   constructor(boxes: readonly AABB2[], cell: number = TUNE.cell) {
     this.cell = cell;
@@ -73,11 +78,27 @@ export class ColliderGrid {
         if (!list) continue;
         for (let i = 0; i < list.length; i++) {
           const b = list[i];
+          if (b.top !== undefined && b.top <= this.feet + 0.02) continue;
           if (b.minX <= maxX && b.maxX >= minX && b.minZ <= maxZ && b.maxZ >= minZ) fn(b);
         }
       }
     }
   }
+}
+
+/**
+ * The tallest top, at or below `reach`, of a low box that holds (x, z) — or -Infinity.
+ * That is what a body at `reach` can stand on.
+ */
+export function standingOn(grid: ColliderGrid, x: number, z: number, reach: number): number {
+  let best = -Infinity;
+  const was = grid.feet;
+  grid.feet = -Infinity;
+  grid.forEach(x, z, x, z, (b) => {
+    if (b.top !== undefined && b.top <= reach + 0.02 && b.top > best) best = b.top;
+  });
+  grid.feet = was;
+  return best;
 }
 
 /** cell (x, z) → one integer; unique for |cell index| < 4096 (±32 km at 8 m cells) */

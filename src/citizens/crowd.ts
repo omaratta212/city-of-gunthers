@@ -130,6 +130,9 @@ export function createCrowd(world: World, seed: number): Crowd {
     return { citizens: count, taxis: taxis.count, meshes, triangles: tris, avgUpdateMs: stats.ms / Math.max(1, stats.updates), maxUpdateMs: stats.max };
   };
 
+  /** A citizen's own radius, for the player to bump against. */
+  const BODY = 0.3;
+
   function avoid(i: number) {
     const w = walkers[i];
     let px = 0, pz = 0, sl = 1;
@@ -181,6 +184,21 @@ export function createCrowd(world: World, seed: number): Crowd {
       return g ? pickLine(lineState, id, g.variant, g.isOddOne) : 'Mm.';
     },
     stare(focus) { stareAt = focus; },
+    bump(x, z, r, out) {
+      // a citizen's body is a disk; whoever walks into one is eased aside, never held
+      for (let i = 0; i < count; i++) {
+        const w = walkers[i];
+        const dx = x - w.x, dz = z - w.z, reach = r + BODY;
+        const d2 = dx * dx + dz * dz;
+        if (d2 >= reach * reach) continue;
+        const d = Math.sqrt(d2);
+        const push = (reach - d) * 0.5;
+        if (d < 1e-4) { out.x += push; continue; }
+        out.x += (dx / d) * push;
+        out.z += (dz / d) * push;
+      }
+      taxis.bump(x, z, r, out);
+    },
     devStats: report,
     update(dt, elapsed, mainPlayer) {
       const t0 = performance.now();
@@ -214,7 +232,7 @@ export function createCrowd(world: World, seed: number): Crowd {
         if (w.mode === 'talk') { w.headYaw += (wrap(Math.atan2(dx, dz) - w.yaw) - w.headYaw) * 0.2; }
       }
       // taxis
-      taxis.update(dt, elapsed);
+      taxis.update(dt, elapsed, player);
       for (let k = 0; k < driverIdx.length; k++) {
         taxis.seat(k, seat);
         const id = driverIdx[k], g = citizens[id];

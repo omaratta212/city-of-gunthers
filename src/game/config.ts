@@ -28,6 +28,8 @@ export const TUNE = {
   orbit: 0.12,
   talk: { reach: 2.5, leave: 4, headroom: 2.25 },
   mugs: { count: 12, spacing: 15, clearance: 1.0, pickup: 1.25, nearCafe: 4, avoidSpawn: 5 },
+  /** Jump: metres/s up, m/s² down, seconds of grace after leaving a ledge / before landing, metres of kerb that is stepped rather than fallen. */
+  jump: { v: 5.2, g: 15, coyote: 0.12, buffer: 0.12, step: 0.3 },
   chair: { seatHeight: 0.68, standOff: 0.95, sitTime: 0.55, standTime: 0.45, reach: 3.2, inset: 0.32 },
   /** Seconds one place-name stays up, and the least time between two of them. */
   toast: 3,

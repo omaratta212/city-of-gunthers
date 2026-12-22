@@ -21,14 +21,16 @@ export interface Frame {
   wheel: number;
   /** one of these is true for the frame the key went down */
   interact: boolean;
+  jump: boolean;
   cancel: boolean;
   mute: boolean;
   hud: boolean;
 }
 
 const MOVE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
-const EDGE: Readonly<Record<string, 'interact' | 'mute' | 'hud'>> = {
+const EDGE: Readonly<Record<string, 'interact' | 'jump' | 'mute' | 'hud'>> = {
   KeyE: 'interact',
+  Space: 'jump',
   KeyM: 'mute',
   KeyH: 'hud',
 };
@@ -56,6 +58,7 @@ export class Input {
     lookY: 0,
     wheel: 0,
     interact: false,
+    jump: false,
     cancel: false,
     mute: false,
     hud: false,
@@ -197,6 +200,7 @@ export class Input {
     f.lookY = this.lookY * k;
     f.wheel = this.wheel;
     f.interact = this.take('interact');
+    f.jump = this.take('jump');
     f.cancel = this.take('cancel');
     f.mute = this.take('mute');
     f.hud = this.take('hud');

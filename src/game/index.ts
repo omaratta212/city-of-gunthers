@@ -36,7 +36,7 @@ export function createGame(ctx: GameContext): Game {
   const plan = flags.has('top');
   /** `?debug` — keys that put the player beside a coffee, the chair, or the one Otto nobody can find */
   const debug = flags.has('debug');
-  const grid = new ColliderGrid(world.colliders);
+  const grid = new ColliderGrid([...world.colliders, ...world.props]);
   const player = new Player(scene, grid, world.halfSize, world.groundAt, world.spawn, 0, createRng(ctx.seed ^ STREAM.body));
   const rig = new CameraRig(camera, grid);
   const placeIn = placementInput(world, grid);
@@ -63,6 +63,10 @@ export function createGame(ctx: GameContext): Game {
   let begun = false;
   /** the Otto with the note over their head */
   let speaker: CitizenInfo | null = null;
+  /** lines heard from this speaker: the third E says goodbye */
+  let heard = 0;
+  /** scratch: the shove from the crowd this frame */
+  const shove = { x: 0, z: 0 };
   /** the chair the player is on */
   let chair: Poi | null = null;
   let foundOdd = false;
@@ -74,6 +78,8 @@ export function createGame(ctx: GameContext): Game {
   /** seconds of play: it stands still while the title card is up */
   let play = 0;
   let steps = 0;
+  let hops = 0;
+  let lands = 0;
   let muted = false;
   let hidden = false;
   /** `?debug`: the coffee the [ and ] keys last landed on */
@@ -109,6 +115,7 @@ export function createGame(ctx: GameContext): Game {
 
   function startTalk(g: CitizenInfo): void {
     speaker = g;
+    heard = 1;
     crowd.setTalking(g.id, player.position);
     player.lookTarget = g.position;
     hud.setBubble(crowd.lineFor(g.id), g.isOddOne);
@@ -248,9 +255,24 @@ export function createGame(ctx: GameContext): Game {
     }
 
     player.tick(f, dt, play, rig.behind);
+    // citizens and cabs ease the player aside; walls still get the last word
+    if (!speaker) {
+      shove.x = 0;
+      shove.z = 0;
+      crowd.bump(player.position.x, player.position.z, TUNE.radius, shove);
+      if (shove.x || shove.z) player.nudge(shove.x, shove.z);
+    }
     if (player.steps !== steps) {
       steps = player.steps;
       audio.step(player.jog, steps & 1);
+    }
+    if (player.hops !== hops) {
+      hops = player.hops;
+      audio.hop();
+    }
+    if (player.lands !== lands) {
+      lands = player.lands;
+      audio.land();
     }
 
     // --- coffees ---
@@ -273,9 +295,13 @@ export function createGame(ctx: GameContext): Game {
         const dz = p.z - speaker.position.z;
         if (f.cancel || dx * dx + dz * dz > TUNE.talk.leave * TUNE.talk.leave) endTalk();
         else if (f.interact) {
-          hud.setBubble(crowd.lineFor(speaker.id), speaker.isOddOne);
-          audio.pop(true);
-        }
+          if (heard >= 3) endTalk();
+          else {
+            heard++;
+            hud.setBubble(crowd.lineFor(speaker.id), speaker.isOddOne);
+            audio.pop(true);
+          }
+        } else ask = heard >= 3 ? 'say goodbye' : 'ask again';
       } else {
         const sofa = play - stoodAt > SETTLE ? seatAtHand(world.pois, p.x, p.z) : null;
         const near = sofa ? null : crowd.nearest(player.position, TUNE.talk.reach);
@@ -332,6 +358,8 @@ export function createGame(ctx: GameContext): Game {
   hud.setClock(world.timeOfDay() * 24);
   return {
     playerPosition: player.position,
+    /** the body itself — for the debug console and the self-checks */
+    player,
     get started() { return begun; },
     update,
   };

@@ -22,6 +22,8 @@ export interface AABB2 {
   maxX: number;
   minZ: number;
   maxZ: number;
+  /** Absolute height of the top face. Set on low props (a bench, a hydrant): a player whose feet are above it hops over or stands on it. Unset = a wall to the sky. */
+  top?: number;
 }
 
 /** Node of a walk/drive graph. `next` holds indices into the same array. */
@@ -58,6 +60,8 @@ export interface World {
   halfSize: number;
   /** Solid footprints (buildings, big props). Static after creation. */
   colliders: AABB2[];
+  /** Street furniture the player bumps into (lamps, trees, hydrants, benches). Not used for navigation. */
+  props: AABB2[];
   /** Undirected-ish pedestrian graph along the sidewalks. Never empty. */
   sidewalks: PathNode[];
   /** Directed lane graph for vehicles. May be empty. */
@@ -105,6 +109,8 @@ export interface Crowd {
    * walking and turns to face `facing`. Only one at a time.
    */
   setTalking(id: number | null, facing?: THREE.Vector3): void;
+  /** Adds to `out` the shove that eases a disk at (x, z) of radius r out of every citizen and cab it overlaps. Never blocks: the sum is small and the world's walls get the last word. */
+  bump(x: number, z: number, r: number, out: { x: number; z: number }): void;
   /** A line for this Otto to say. Deadpan. Varies per call. */
   lineFor(id: number): string;
   /**
@@ -136,5 +142,7 @@ export interface Game {
   playerPosition: THREE.Vector3;
   /** False until the title card is clicked; main.ts holds the day still while it plays. */
   readonly started: boolean;
+  /** The body itself, for the debug console and self-checks (`__cog.game.player.warpTo(x, z)`). */
+  readonly player: { warpTo(x: number, z: number): void; readonly lift: number };
   update(dt: number, elapsed: number): void;
 }
