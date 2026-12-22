@@ -1,5 +1,5 @@
 /**
- * The player: the only non-Otto in the city. Where the feet are, how fast
+ * The player: the only non-Gunther in the city. Where the feet are, how fast
  * they really move, which way the body faces, and whether it is on the chair.
  */
 import * as THREE from 'three';

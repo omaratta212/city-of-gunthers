@@ -1,5 +1,5 @@
 /** City palette. sRGB hex; one place so everything agrees. */
-export const QUIFF = 0x22b8aa; // the hair. Also the logo.
+export const PLATINUM = 0xf7ecc4; // the hair. Also the logo.
 export const BRICKS = [0xa8523c, 0xbb664e, 0x83392c, 0xc47c5c, 0x8f5a42, 0x743d31, 0xac6640, 0x99654b];
 export const LIMESTONE = 0xd9cdb4;
 export const CREAM = 0xefe3c8;

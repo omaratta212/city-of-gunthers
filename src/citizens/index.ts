@@ -1,4 +1,4 @@
-/** The citizens of Ottoville. Every one of them is Otto. */
+/** The citizens of City of Gunthers. Every one of them is Gunther. */
 export { createCrowd } from './crowd';
-export { createOtto } from './otto';
-export type { OttoOptions } from './otto';
+export { createGunther } from './gunther';
+export type { GuntherOptions } from './gunther';

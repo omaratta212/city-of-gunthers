@@ -1,5 +1,5 @@
 /**
- * Ottoville — the player and the play.
+ * City of Gunthers — the player and the play.
  *
  * main.ts builds the city and the crowd and hands them to `createGame`. This
  * module adds the one ordinary person in it, the camera over their shoulder,
@@ -35,7 +35,7 @@ export function createGame(ctx: GameContext): Game {
   const flags = new URLSearchParams(location.search);
   /** `?top` — the stub game's plan view, kept so a build can be photographed without the player camera */
   const plan = flags.has('top');
-  /** `?debug` — keys that put the player beside a coffee, the chair, or the one Otto nobody can find */
+  /** `?debug` — keys that put the player beside a coffee, the chair, or the one Gunther nobody can find */
   const debug = flags.has('debug');
   const grid = new ColliderGrid([...world.colliders, ...world.props]);
   const player = new Player(scene, grid, world.halfSize, world.groundAt, world.spawn, 0, createRng(ctx.seed ^ STREAM.body));
@@ -75,7 +75,7 @@ export function createGame(ctx: GameContext): Game {
 
   // --- the day so far ---
   let begun = false;
-  /** the Otto with the note over their head */
+  /** the Gunther with the note over their head */
   let speaker: CitizenInfo | null = null;
   /** lines heard from this speaker: the third E says goodbye */
   let heard = 0;
@@ -145,7 +145,7 @@ export function createGame(ctx: GameContext): Game {
     if (g.isOddOne && !foundOdd) {
       foundOdd = true;
       hud.setQuest('odd', true);
-      hud.banner('You found him', 'The Otto who changed his hair. Do not tell the others.');
+      hud.banner('You found him', 'The Gunther who stopped bleaching. Do not tell the others.');
       audio.fanfare();
       allDone();
     }
@@ -212,7 +212,7 @@ export function createGame(ctx: GameContext): Game {
     player.sitDown(seat.x, seat.z, seat.yaw, seat.y - SEAT_HIPS); // hips land on the cushions
     rig.sit(seat.x, seat.y, seat.z, seat.yaw);
     document.body.dataset.sitting = '1';
-    crowd.stare(player.position); // every on-foot Otto within 40 m stops and faces you
+    crowd.stare(player.position); // every on-foot Gunther within 40 m stops and faces you
     chair = poi;
     audio.sit();
   }
@@ -397,7 +397,7 @@ export function createGame(ctx: GameContext): Game {
           const toDoor = Math.hypot(p.x - room.doorX, p.z - ROOM.d / 2);
           if (p.z > ROOM.d / 2 + 0.25) leaveCafe();
           else if (Math.hypot(p.x - b.x, p.z - b.z) < TUNE.talk.reach + 0.4) {
-            ask = 'talk to Otto';
+            ask = 'talk to Gunther';
             if (f.interact) startTalk(room.barista, room.say(0));
           } else if (toDoor < 1.8) {
             ask = 'go out';

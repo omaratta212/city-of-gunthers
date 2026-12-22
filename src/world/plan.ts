@@ -8,7 +8,7 @@
  */
 import type { Rng } from '../lib/rng';
 import { BLOCK, CENTRES, FH, GH, HALF, PARAPET, PLUG_DEPTH, R, WALK, buildLayout, type Layout } from './layout';
-import { BLADES, CAFE_NAMES } from './names';
+import { BLADES, CAFE_NAMES, FLAGSHIP } from './names';
 import { BRICKS } from './palette';
 
 export interface Rect {
@@ -132,8 +132,10 @@ function addFace(c: City, b: Building, r: Rect, d: number, k: number, rng: Rng, 
     const e = -w / 2 + (w * (j + 1)) / k - 0.14;
     const side = k === 1 ? (rng.next() < 0.5 ? -1 : 1) : j === 0 ? -1 : 1;
     const door = side * (w / 2 - 0.95);
-    let name = Math.floor(rng.next() * CAFE_NAMES.length);
-    for (let t = 0; t < 8 && (avoid.has(name) || b.used.includes(name)); t++) name = (name + 1) % CAFE_NAMES.length;
+    // riffs only: the last name, Central Perk, belongs to one door in the whole city
+    const riffs = CAFE_NAMES.length - 1;
+    let name = Math.floor(rng.next() * riffs);
+    for (let t = 0; t < 8 && (avoid.has(name) || b.used.includes(name)); t++) name = (name + 1) % riffs;
     const lz = 1.5; // POI sits 1.5 m out from the door
     const px = f.cx + door * co + lz * si;
     const pz = f.cz - door * si + lz * co;
@@ -304,5 +306,22 @@ export function planCity(rng: Rng): City {
     if (top !== undefined) planTower(city, rng, b.cx, b.cz, top, b.cx === HAIR.cx && b.cz === HAIR.cz);
     else planBlock(city, rng, b.cx, b.cz);
   }
+  nameFlagship(city);
   return city;
+}
+
+/**
+ * Central Perk is the coffee house on the plaza, by the reserved chair and the
+ * statue: whichever café door stands nearest the chair takes the name. It is
+ * done after the whole plan is drawn, so the draw — every position, height and
+ * blade in the city — is what it was for a seed; only one name changes.
+ */
+function nameFlagship(c: City): void {
+  const d2 = (cf: Cafe): number => (cf.x - c.chair.x) ** 2 + (cf.z - c.chair.z) ** 2;
+  let best = 0;
+  for (let i = 1; i < c.cafes.length; i++) if (d2(c.cafes[i]) < d2(c.cafes[best])) best = i;
+  c.cafes[best].name = CAFE_NAMES[FLAGSHIP][0];
+  for (const b of c.buildings)
+    for (const f of b.faces)
+      for (const u of f.units) if (u.cafe === best) u.name = FLAGSHIP;
 }

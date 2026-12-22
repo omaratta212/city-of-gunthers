@@ -1,5 +1,5 @@
 /**
- * Ottoville — bootstrap. Owned by the integration card; module cards
+ * City of Gunthers — bootstrap. Owned by the integration card; module cards
  * do not edit this. `?seed=123` picks the city.
  *
  * One renderer, one scene, one clock. The world owns the lights, fog and

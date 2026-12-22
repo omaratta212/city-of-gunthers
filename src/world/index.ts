@@ -1,5 +1,5 @@
 /**
- * Ottoville — the city.
+ * City of Gunthers — the city.
  *
  *   plan.ts      seeded data: blocks, buildings, cafés, landmarks
  *   layout.ts    the grid both geometry and navigation are derived from

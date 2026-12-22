@@ -69,10 +69,10 @@ export interface Layout {
 export function streetName(axis: 'x' | 'z', at: number, along: number): string {
   const i = LINES.indexOf(at);
   if (axis === 'z') {
-    return ['Otto Blvd', 'Otto Dr', along >= 0 ? 'Otto Ave' : 'N Otto Ave', 'Otto Ter', 'Otto Pkwy'][i];
+    return ['Gunther Blvd', 'Gunther Dr', along >= 0 ? 'Gunther Ave' : 'N Gunther Ave', 'Gunther Ter', 'Gunther Pkwy'][i];
   }
-  if (at === 0) return along >= 0 ? 'Otto St' : 'W Otto St';
-  return ['N Otto St', 'Otto Row', 'Otto St', 'Otto Way', 'S Otto St'][i];
+  if (at === 0) return along >= 0 ? 'Gunther St' : 'W Gunther St';
+  return ['N Gunther St', 'Gunther Row', 'Gunther St', 'Gunther Way', 'S Gunther St'][i];
 }
 
 const inPlaza = (x: number, z: number): boolean => Math.abs(x) < PLAZA_CURB && Math.abs(z) < PLAZA_CURB;

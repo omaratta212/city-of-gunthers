@@ -1,5 +1,5 @@
 /**
- * The instanced Otto renderer. One InstancedMesh per body part / accessory type,
+ * The instanced Gunther renderer. One InstancedMesh per body part / accessory type,
  * written through `BodyRig.write(i, pose)`. No skeletons: legs/arms/head are pivoted instances.
  */
 import * as THREE from 'three';
@@ -61,11 +61,11 @@ export function makeLook(rng: Rng, arch: Archetype, atlas: Atlas, odd: boolean):
     const pool = def.tint === 'hat' ? arch.hats ?? [0x333338] : def.tint === 'accent' ? arch.accents ?? ACCENTS : null;
     accessories.push({ id, color: new THREE.Color(pool ? rng.pick(pool) : 0xffffff) });
   }
-  // Every citizen is Otto: mustard apron and round glasses over whatever the day's job is.
+  // Every citizen is Gunther: mustard apron and round glasses over whatever the day's job is.
   const hasGlasses = accessories.some((a) => a.id === 'glasses' || a.id === 'shades');
   const kept = accessories.filter((a) => a.id !== 'apron' && a.id !== 'glasses');
   accessories.length = 0;
-  accessories.push(...kept, { id: 'ottoapron', color: new THREE.Color(0xffffff) });
+  accessories.push(...kept, { id: 'guntherapron', color: new THREE.Color(0xffffff) });
   if (!hasGlasses || arch.id === 'old' || arch.id === 'business') accessories.push({ id: 'roundglasses', color: new THREE.Color(0xffffff) });
   return {
     arch, cell, sleeve, skin, tie, accessories,
@@ -90,14 +90,14 @@ function makeMesh(geo: THREE.BufferGeometry, mat: THREE.Material, count: number,
 /** Standard Lambert + vertex colour (+ optional atlas map with per-instance cell offset). */
 export function makeMaterial(atlas?: Atlas, double = false, glow = 0): THREE.MeshLambertMaterial {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: atlas?.texture ?? null, side: double ? THREE.DoubleSide : THREE.FrontSide });
-  if (glow) mat.emissive.setScalar(glow); // hair: teal should shine even in shade
+  if (glow) mat.emissive.setScalar(glow); // hair: platinum should shine even in shade
   if (atlas) {
     mat.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nattribute vec2 instUv;')
         .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv += instUv;\n#endif');
     };
-    mat.customProgramCacheKey = () => 'otto-torso';
+    mat.customProgramCacheKey = () => 'gunther-torso';
   }
   return mat;
 }
@@ -110,7 +110,7 @@ export class BodyRig {
   private acc: Record<string, THREE.InstancedMesh> = {};
   private slotOf: { tie: number; hair: number; acc: { id: string; idx: number }[] }[] = [];
   private looks: Look[];
-  /** the teal hair's glow — lifts a little after dark, so heads read at night */
+  /** the platinum hair's glow — lifts a little after dark, so heads read at night */
   private hairMat: THREE.MeshLambertMaterial;
 
   private base = new THREE.Matrix4(); private tm = new THREE.Matrix4(); private hm = new THREE.Matrix4();
@@ -202,7 +202,7 @@ export class BodyRig {
     }
   }
 
-  /** Teal picks up a little more glow after dark, so heads read at night. */
+  /** Platinum picks up a little more glow after dark, so heads read at night. */
   setNight(n: number): void {
     this.hairMat.emissive.setScalar(0.2 + 0.3 * n);
   }

@@ -9,7 +9,7 @@
  */
 import * as THREE from 'three';
 import type { AABB2, CitizenInfo } from '../contracts';
-import { createOtto } from '../citizens';
+import { createGunther } from '../citizens';
 import { createRng, type Rng } from '../lib/rng';
 import { Mugs } from './mugs';
 
@@ -35,7 +35,7 @@ const PALETTES: ReadonlyArray<{ wall: number; trim: number; floorA: string; floo
 const BARISTA_LINES: readonly string[] = [
   'Coffee.',
   'We have coffee. And, as a second option, coffee.',
-  'No, I do not know the other Otto. I am the other Otto.',
+  'No, I do not know the other Gunther. I am the other Gunther.',
   'The menu is on the wall. It has one item. It is large.',
   'You may sit. Chairs are free. Sitting is not.',
   'It is a quiet day. It is always a quiet day. I check.',
@@ -46,7 +46,7 @@ const BARISTA_LINES: readonly string[] = [
   'We close at some point. We do not say when.',
   'Please enjoy your visit. It has been recorded.',
   'The cat does not work here. The cat is not here. Mind the cat.',
-  'Another Otto has the same shop two doors down. We rotate.',
+  'Another Gunther has the same shop two doors down. We rotate.',
   'Decaf. I said it. Do not make me say it again.',
 ];
 
@@ -240,18 +240,18 @@ export function buildCafe(seed: number, name: string, hasMug: boolean): CafeRoom
   box(g, cw, 0.08, 0.3, cx, 1.9, -HZ + 0.15, wood);
   for (let i = 0; i < 6; i++) cyl(g, 0.1, 0.1, 0.28, cx - cw / 2 + 0.5 + (i * (cw - 1)) / 5, 1.98, -HZ + 0.15, mat(i % 2 ? 0xb87333 : 0xe9e0c8));
 
-  // the barista: Otto, behind his own counter, facing the door
-  const otto = createOtto({ variant: 'otto', seed: seed ^ 0x0770 });
+  // the barista: Gunther, behind his own counter, facing the door
+  const baristaBody = createGunther({ variant: 'gunther', seed: seed ^ 0x0770 });
   const bx = cx + rng.range(-cw / 3, cw / 3);
   const bz = -HZ + 0.95;
-  otto.position.set(bx, 0, bz);
-  otto.rotation.y = 0; // the model looks down +z, which is the door
-  g.add(otto);
-  const bodyOf = (otto.userData as { arms?: THREE.Group[] }).arms ?? [];
+  baristaBody.position.set(bx, 0, bz);
+  baristaBody.rotation.y = 0; // the model looks down +z, which is the door
+  g.add(baristaBody);
+  const bodyOf = (baristaBody.userData as { arms?: THREE.Group[] }).arms ?? [];
   const barista: CitizenInfo = {
     id: -1,
-    variant: 'otto',
-    title: 'Otto, behind the counter',
+    variant: 'gunther',
+    title: 'Gunther, behind the counter',
     position: new THREE.Vector3(bx, 0, bz),
     isOddOne: false,
     inVehicle: false,
@@ -322,7 +322,7 @@ export function buildCafe(seed: number, name: string, hasMug: boolean): CafeRoom
     update(_dt, time) {
       // he is not doing anything: the arms hang, with a breath
       for (const a of bodyOf) a.rotation.x = 0.04 * Math.sin(time * 1.3);
-      otto.position.y = 0.012 * Math.sin(time * 1.3);
+      baristaBody.position.y = 0.012 * Math.sin(time * 1.3);
     },
     dispose() {
       g.traverse((o) => {

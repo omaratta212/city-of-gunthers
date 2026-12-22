@@ -48,7 +48,7 @@ export function createCrowd(world: World, seed: number): Crowd {
 
   for (let i = 0; i < count; i++) {
     const odd = i === oddIndex;
-    const arch = odd ? byId('otto') : i < bag.length ? bag[i] : pickArch();
+    const arch = odd ? byId('gunther') : i < bag.length ? bag[i] : pickArch();
     const look = makeLook(rng, arch, atlas, odd);
     let a = rng.int(0, nodes.length - 1);
     if (odd) a = oddNode;
@@ -58,7 +58,7 @@ export function createCrowd(world: World, seed: number): Crowd {
     const sx = A.x + (B.x - A.x) * t, sz = A.z + (B.z - A.z) * t;
     const gy = world.groundAt(sx, sz);
     const info: CitizenInfo = {
-      id: i, variant: arch.id, title: odd ? 'Otto' : arch.title,
+      id: i, variant: arch.id, title: odd ? 'Gunther' : arch.title,
       position: new THREE.Vector3(sx, gy, sz), isOddOne: odd, inVehicle: false,
       height: 2.1 * look.scale,
     };
@@ -203,7 +203,7 @@ export function createCrowd(world: World, seed: number): Crowd {
     update(dt, elapsed, mainPlayer) {
       const t0 = performance.now();
       dt = Math.min(dt, 0.1); frameNo++;
-      rig.setNight(world.night()); // teal reads a little brighter after dark
+      rig.setNight(world.night()); // platinum reads a little brighter after dark
       const player = mainPlayer;
       grid.clear();
       for (let i = 0; i < count; i++) grid.add(i, walkers[i].x, walkers[i].z);
@@ -212,7 +212,7 @@ export function createCrowd(world: World, seed: number): Crowd {
         avoid(i);
         const dx = player.x - w.x, dz = player.z - w.z;
         const d = Math.hypot(dx, dz);
-        // the chair stare: on-foot Ottos within range stop and face the player
+        // the chair stare: on-foot Gunthers within range stop and face the player
         const inStare = stareAt !== null && d < STARE_R;
         if (inStare !== (w.mode === 'stare')) {
           if (inStare) { w.before = w.mode; w.mode = 'stare'; }

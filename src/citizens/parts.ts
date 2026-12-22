@@ -1,5 +1,5 @@
 /**
- * Body-part and accessory geometry for one Otto (rest pose, +z forward, feet on y=0).
+ * Body-part and accessory geometry for one Gunther (rest pose, +z forward, feet on y=0).
  * Vertex-colour convention: WHITE = "takes the per-instance tint", anything else is baked.
  * Arms/legs are authored hanging from their pivot at the origin; everything else in absolute coordinates.
  */
@@ -88,8 +88,8 @@ export const ACCESSORIES: Record<string, AccDef> = {
     slot: 'torso', tint: 'accent',
     build: () => merge([box(0.42, 0.44, 0.03, o(0, 1.02, 0.13)), box(0.06, 0.2, 0.02, o(0, 1.35, 0.125)), box(0.45, 0.04, 0.27, o(0, 1.2, 0, { color: 0xffffff }))]),
   },
-  /** The Otto uniform: a mustard apron, whoever he is today. */
-  ottoapron: {
+  /** The Gunther uniform: a mustard apron, whoever he is today. */
+  guntherapron: {
     slot: 'torso', tint: 'fixed',
     build: () => merge([
       box(0.43, 0.46, 0.03, o(0, 1.0, 0.135, { color: 0xd9a21b })),

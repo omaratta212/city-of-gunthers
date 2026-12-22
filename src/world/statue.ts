@@ -1,12 +1,12 @@
 /**
- * The giant Otto: verdigris, 37 m of him on an 8 m limestone pedestal,
+ * The giant Gunther: verdigris, 37 m of him on an 8 m limestone pedestal,
  * raising the pour-over kettle the way other cities raise torches. The other hand
  * carries a tray with one cup on it. Built from primitives; the hair is the
  * real hair (hair.ts), scaled ×3.3. He faces north, at the billboard.
  */
 import * as THREE from 'three';
 import { WALK_Y } from './layout';
-import { GOLD, LIMESTONE, VERDIGRIS, VERDIGRIS_DARK, VERDIGRIS_LIGHT } from './palette';
+import { GOLD, LIMESTONE, PLATINUM, VERDIGRIS, VERDIGRIS_DARK, VERDIGRIS_LIGHT } from './palette';
 import { F_PY, F_SIDES, ball, frame, limb, mul, pose, rgb, sub, type Geo, type RGB } from './geom';
 import type { Ctx } from './ctx';
 
@@ -78,7 +78,7 @@ export function buildStatue(c: Ctx): void {
     for (const s of [-1, 1]) sub(g, pose(s * 1.25, 32.7, 3.3, 0), () => g.addGeometry(new THREE.TorusGeometry(0.9, 0.12, 5, 14), dark));
     g.box(-0.4, 32.9, 3.2, 0.4, 33.05, 3.45, dark);
     // the hair
-    sub(g, frame(0, 32, 0.2, 0, 3.3), () => g.addGeometry(c.hair, rgb(0x22b8aa)));
+    sub(g, frame(0, 32, 0.2, 0, 3.3), () => g.addGeometry(c.hair, rgb(PLATINUM)));
 
     // the pot: lathed body, spout, handle, lid
     const profile = [
@@ -99,7 +99,7 @@ export function buildStatue(c: Ctx): void {
     cup.push(-1.2, PED_H + 24.5, -7.6);
   });
   c.steam.push({ x: sx + cup[0], y: cup[1], z: sz + cup[2], size: 2.2, rise: 9, n: 8, sway: 1 });
-  c.pois.push({ id: 'statue', kind: 'statue', name: 'The Otto Statue', position: new THREE.Vector3(sx, WALK_Y, sz - 9.6), radius: 10 });
+  c.pois.push({ id: 'statue', kind: 'statue', name: 'The Gunther Statue', position: new THREE.Vector3(sx, WALK_Y, sz - 9.6), radius: 10 });
 }
 
 function cylLocal(g: Geo, x: number, y: number, z: number, r0: number, r1: number, h: number, col: RGB, seg = 10): void {

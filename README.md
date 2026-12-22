@@ -1,10 +1,13 @@
-# Ottoville
+# City of Gunthers
 
-A small, walkable city in the browser where every single citizen is Otto: the
-same deadpan barista, tall teal quiff, mustard apron, round glasses. He runs
+A small, walkable city in the browser where every single citizen is Gunther: the
+same deadpan barista, tall bleached quiff, mustard apron, round glasses. He runs
 every coffee house. He is also every customer. Walk around for five minutes,
 go into a café, sit in the reserved armchair and watch the whole plaza turn to
-stare at you, and find the one Otto who changed his hair.
+stare at you, and find the one Gunther who stopped bleaching.
+
+The coffee house on the plaza, the one by the armchair and the statue, is
+**Central Perk**. Every other café in town is a Gunther riff.
 
 A personal toy project. Three.js, no assets, no audio files: every mesh, texture
 and sound is made in code, and the same `?seed=` always makes the same city.
@@ -26,7 +29,7 @@ npm run build    # typecheck + production bundle in dist/
 | Jump | `Space` (hop onto a bench, a hydrant, a planter edge) |
 | Look | mouse (click the title card first; drag if the pointer is not locked) |
 | Zoom | scroll |
-| Talk to an Otto, go through a café door, sit in the armchair | `E` |
+| Talk to a Gunther, go through a café door, sit in the armchair | `E` |
 | Leave a café | walk out of the doorway, or `E` at the door |
 | Sound | `M` |
 | Hide the HUD | `H` |
@@ -35,11 +38,12 @@ npm run build    # typecheck + production bundle in dist/
 
 - **Coffee run.** 12 mugs are lying around town. Eight are on the street; four
   are kept inside cafés (which four depends on the seed). Collect them all.
-- **Find the Otto who changed his hair.** He has brown roots. Do not tell the others.
+- **Find the Gunther who stopped bleaching.** His hair is dark all the way up. Do not tell the others.
 - **Sit in the armchair** in the plaza, behind the velvet rope. Everyone within
   40 m stops and stares.
-- Go into a café. The barista is Otto. Talk to him. He has a view on decaf.
-- Read the café names (there are 47 of them per city, and they are all fine).
+- Go into a café. The barista is Gunther. Talk to him. He has a view on decaf.
+  Central Perk is the one on the plaza, by the armchair.
+- Read the café names (Central Perk, and 47 Gunther riffs; they are all fine).
 - Wait for dusk. The windows, the street lamps and the DECAF? billboard come on.
 
 A day lasts about eight minutes, and the night goes by faster than the day.
@@ -61,7 +65,7 @@ only place that knows all three.
 
 | Module | Owns |
 |---|---|
-| `src/world/` | The seeded city: grid layout, brownstones and coffee-house fronts, the plaza, the armchair, the giant Otto statue, the DECAF? billboard, lights, sky and day/night; the collider, street-furniture, sidewalk and road graphs; `groundAt` (roads sit 12 cm below the pavement). |
+| `src/world/` | The seeded city: grid layout, brownstones and coffee-house fronts, the plaza, the armchair, the giant Gunther statue, the DECAF? billboard, lights, sky and day/night; the collider, street-furniture, sidewalk and road graphs; `groundAt` (roads sit 12 cm below the pavement). |
 | `src/citizens/` | Every citizen: the quiff, shirt atlas, archetypes, the instanced body rig; crowd simulation on the sidewalk graph, taxis, dogs, pigeons; the deadpan lines; `stare()` for the armchair; `bump()` so nobody walks through anybody. |
 | `src/game/` | The player (walk, jog, jump), camera, collision, mugs and quests, café interiors (`inside.ts`), HUD, audio, and the `?debug` tools. |
 | `src/main.ts` | One renderer, one scene, one clock. Tone mapping, colour space and shadow type are set here, once. |

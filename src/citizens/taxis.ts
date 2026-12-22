@@ -1,4 +1,4 @@
-/** Boxy yellow cabs on the directed lane graph. Each wears the haircut on its roof sign and a Otto at the wheel. */
+/** Boxy yellow cabs on the directed lane graph. Each wears the haircut on its roof sign and a Gunther at the wheel. */
 import * as THREE from 'three';
 import type { PathNode, World } from '../contracts';
 import type { Rng } from '../lib/rng';
