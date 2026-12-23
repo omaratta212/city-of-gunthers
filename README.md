@@ -1,5 +1,12 @@
 # City of Gunthers
 
+![City of Gunthers title card](docs/screenshots/title.png)
+
+> "It's like a city of Gunthers."
+
+That line sat in my notes for seven years with one question under it: what
+would that actually look like? This is the answer.
+
 A small, walkable city in the browser where every single citizen is Gunther: the
 same deadpan barista, tall bleached quiff, mustard apron, round glasses. He runs
 every coffee house. He is also every customer. Walk around for five minutes,
@@ -12,7 +19,20 @@ The coffee house on the plaza, the one by the armchair and the statue, is
 A personal toy project. Three.js, no assets, no audio files: every mesh, texture
 and sound is made in code, and the same `?seed=` always makes the same city.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![The plaza](docs/screenshots/street.png) The plaza. Everyone is Gunther. | ![A street of coffee houses](docs/screenshots/cafes.png) Every café is his. |
+| ![Inside a café](docs/screenshots/cafe-inside.png) Inside. The barista is also Gunther. | ![The reserved armchair](docs/screenshots/armchair.png) The reserved armchair. |
+
+![Plan view of the city](docs/screenshots/plan.png)
+
+The whole city from above (`?top`), seed 1994.
+
 ## Run it
+
+Built and tested on Node 22.
 
 ```sh
 npm install
@@ -74,6 +94,16 @@ only place that knows all three.
 
 ## Performance
 
-On an Apple M1 Pro at 1440x900 with all 150 citizens and 8 taxis, a full frame
-(world, crowd and game update, render and GPU sync) averages about 4 ms: 70 draw
-calls and about 880k triangles per frame (the shadow pass counts too).
+150 citizens and 8 taxis are instanced: a frame is about 70 draw calls and
+about 900k triangles (the shadow pass counts too). `?perf` shows the live
+numbers on your machine.
+
+## Disclaimer
+
+An unofficial fan project, made for fun. It is not affiliated with or endorsed
+by the makers of *Friends*. Every model, texture and sound is original and
+generated in code; nothing from the show is used.
+
+## License
+
+[MIT](LICENSE)
